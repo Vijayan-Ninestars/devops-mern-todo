@@ -7,10 +7,11 @@ on:
     branches: [staging]
   workflow_dispatch:
 
-# A newer push to staging cancels the older staging run (staging is allowed to skip versions).
+# One staging run at a time. A run that is already deploying is NEVER cancelled (a half-finished deploy
+# could leave the server broken); a newer push waits, and only the newest waiting push is kept.
 concurrency:
   group: staging
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
