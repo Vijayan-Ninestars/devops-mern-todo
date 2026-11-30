@@ -7,7 +7,7 @@ const request = require('supertest');
 
 const describeDb = process.env.RUN_DB_TESTS === 'true' ? describe : describe.skip;
 
-describeDb('todos API (real database)', () => {
+describeDb('modules/todos/todos.repository.js (real PostgreSQL)', () => {
 	let app;
 	let pool;
 	const createdIds = [];
@@ -22,7 +22,8 @@ describeDb('todos API (real database)', () => {
 		await pool.end();
 	});
 
-	test('full lifecycle: create -> list -> update -> toggle -> delete', async () => {
+	describe('create / list / update / toggle / remove', () => {
+	test('works end to end against the real database', async () => {
 		const created = await request(app).post('/api/todos').send({ title: 'integration todo', description: 'from jest' });
 		expect(created.status).toBe(201);
 		const { id } = created.body.data;
@@ -46,9 +47,12 @@ describeDb('todos API (real database)', () => {
 		const gone = await request(app).put(`/api/todos/${id}`).send({ title: 'x' });
 		expect(gone.status).toBe(404);
 	});
+	});
 
-	test('rejects invalid input before hitting the database', async () => {
+	describe('input validation', () => {
+	test('rejects an empty title before it reaches the database', async () => {
 		const res = await request(app).post('/api/todos').send({ title: '' });
 		expect(res.status).toBe(400);
+	});
 	});
 });

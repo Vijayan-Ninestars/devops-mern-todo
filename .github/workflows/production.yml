@@ -1,0 +1,37 @@
+# Production pipeline: runs on every push (merge) to the `main` branch, or manually.
+# CI must pass, then the deploy job waits for a MANUAL APPROVAL (GitHub environment "production"),
+# then the image is deployed, health-checked and rolled back automatically if it is unhealthy.
+name: Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never cancel a production run half way: a second push waits in the queue instead.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/_ci.yml
+    with:
+      environment: production
+    secrets: inherit
+
+  cd:
+    name: CD
+    needs: ci
+    # Second line of defence; _cd.yml also fails early if the branch is not main.
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/_cd.yml
+    with:
+      environment: production
+      deploy_dir: /opt/todo
+    secrets: inherit

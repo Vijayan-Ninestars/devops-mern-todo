@@ -1,0 +1,359 @@
+# =====================================================================================
+# Reusable CI workflow (called by staging.yml and production.yml).
+#
+# Stages (one GitHub job each), one email per stage:
+#   start -> install -> build -> unit -> integration -> quality -> report
+#
+# Rules this file follows:
+#   * every stage ends with an email step that runs EVEN WHEN the stage failed (success() || failure())
+#   * a successful stage mail can be switched off with `stage_emails: false` (failures are always mailed)
+#   * the final "report" job always runs and mails the HTML test report
+#   * if any job fails, this whole workflow fails, so the CD workflow (needs: ci) never starts
+# =====================================================================================
+name: CI (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: staging or production (selects the e-mail recipients and appears in every email)
+        type: string
+        required: true
+      stage_emails:
+        description: Send an email when a stage succeeds (failures are always sent)
+        type: boolean
+        default: true
+      enforce_test_versions:
+        description: Fail CI when a test case changed but its version was not raised (npm run testcases:update)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Every `run:` step uses bash with pipefail, so `cmd | tee file` fails when `cmd` fails.
+defaults:
+  run:
+    shell: bash
+
+env:
+  # ---- content of the emails (read by scripts/notify/lib/context.js)
+  NOTIFY_ENVIRONMENT: ${{ inputs.environment }}
+  NOTIFY_DEVELOPER: ${{ github.event.head_commit.author.name || github.actor }}
+  NOTIFY_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+  NOTIFY_BUILD_VERSION: ${{ format('b{0}', github.run_number) }}
+  # ---- SMTP settings: stored as repository secrets, never written in this file
+  MAIL_HOST: ${{ secrets.MAIL_HOST }}
+  MAIL_PORT: ${{ secrets.MAIL_PORT }}
+  MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+  MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+  MAIL_FROM: ${{ secrets.MAIL_FROM }}
+  # ---- recipients are separate per environment
+  MAIL_TO: ${{ inputs.environment == 'production' && (secrets.PRODUCTION_MAIL_TO || secrets.MAIL_TO) || (secrets.STAGING_MAIL_TO || secrets.MAIL_TO) }}
+  MAIL_CC: ${{ inputs.environment == 'production' && (secrets.PRODUCTION_MAIL_CC || secrets.MAIL_CC) || (secrets.STAGING_MAIL_CC || secrets.MAIL_CC) }}
+
+jobs:
+  # ---------------------------------------------------------------- 1. start
+  start:
+    name: CI started
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Email - CI started
+        uses: ./.github/actions/notify
+        with:
+          template: ci-started
+          stage: CI pipeline
+
+  # ---------------------------------------------------------------- 2. install dependencies
+  install:
+    name: Install dependencies
+    needs: start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "STAGE_START=$(date +%s)" >> "$GITHUB_ENV"   # lets the email show how long the stage took
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+      - name: Install API and web dependencies
+        run: |
+          mkdir -p logs
+          { npm ci --prefix apps/api --no-audit --no-fund
+            npm install --prefix apps/web --no-audit --no-fund; } 2>&1 | tee logs/install.log
+      - name: Email - dependency installation
+        if: failure() || (success() && inputs.stage_emails)
+        uses: ./.github/actions/notify
+        with:
+          template: ${{ job.status == 'success' && 'build-success' || 'build-failure' }}
+          stage: Dependency installation
+          message: ${{ job.status == 'success' && 'API and web dependencies were installed from the lock files.' || '' }}
+          log-file: ${{ github.workspace }}/logs/install.log
+
+  # ---------------------------------------------------------------- 3. build
+  build:
+    name: Build
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "STAGE_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Build the React app (Vite)
+        working-directory: apps/web
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/logs"
+          npm install --no-audit --no-fund 2>&1 | tee "$GITHUB_WORKSPACE/logs/build.log"
+          npm run build 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/build.log"
+      - name: Email - build result
+        if: failure() || (success() && inputs.stage_emails)
+        uses: ./.github/actions/notify
+        with:
+          template: ${{ job.status == 'success' && 'build-success' || 'build-failure' }}
+          stage: Application build
+          message: ${{ job.status == 'success' && 'The production bundle of the web app was built.' || '' }}
+          log-file: ${{ github.workspace }}/logs/build.log
+
+  # ---------------------------------------------------------------- 4. unit tests (API + web)
+  unit:
+    name: Unit tests
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "STAGE_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+      - run: mkdir -p logs reports/unit
+      - name: API unit tests (Jest, repository mocked)
+        working-directory: apps/api
+        env:
+          JEST_JUNIT_OUTPUT_DIR: ${{ github.workspace }}/reports/unit   # jest-junit writes the JUnit XML here
+          JEST_JUNIT_OUTPUT_NAME: api-unit.xml
+          JEST_JUNIT_CLASSNAME: '{classname}'
+          JEST_JUNIT_TITLE: '{title}'
+          JEST_JUNIT_ANCESTOR_SEPARATOR: ' > '   # classname = "<source file> > <function>"
+          JEST_JUNIT_ADD_FILE_ATTRIBUTE: 'true'   # adds the test file path to every test case
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:unit -- --ci --coverage --coverageReporters=lcov --coverageReporters=text-summary \
+            --reporters=default --reporters=jest-junit 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/unit.log"
+      - name: Web unit tests (Vitest + Testing Library)
+        working-directory: apps/web
+        run: |
+          npm install --no-audit --no-fund
+          npx vitest run --reporter=default --reporter=junit \
+            --outputFile.junit="$GITHUB_WORKSPACE/reports/unit/web-unit.xml" 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/unit.log"
+      - name: Build unit test report (HTML + Excel)
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --prefix scripts/reports --no-audit --no-fund --loglevel=error
+          node scripts/reports/generate-test-report.js --input reports/unit --output reports/unit-report             --name unit-test-report --title "Unit test report"
+      - name: Keep unit test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: reports/unit-report
+          if-no-files-found: ignore
+      - name: Keep JUnit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-unit
+          path: reports/unit
+          if-no-files-found: ignore
+      - name: Keep coverage (used by SonarQube)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-api
+          path: apps/api/coverage
+          if-no-files-found: ignore
+      - name: Email - unit tests
+        if: failure() || (success() && inputs.stage_emails)
+        uses: ./.github/actions/notify
+        with:
+          template: ${{ job.status == 'success' && 'build-success' || 'build-failure' }}
+          stage: Unit tests
+          message: ${{ job.status == 'success' && 'All API and web unit tests passed. The full report follows at the end of the pipeline.' || '' }}
+          log-file: ${{ github.workspace }}/logs/unit.log
+          summary-file: ${{ github.workspace }}/reports/unit-report/summary.json
+          attachments: ${{ github.workspace }}/reports/unit-report/unit-test-report.xlsx
+
+  # ---------------------------------------------------------------- 5. integration tests (real Postgres)
+  integration:
+    name: Integration tests
+    needs: install
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: todo_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RUN_DB_TESTS: 'true'
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: todo_db
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "STAGE_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - run: mkdir -p logs reports/integration
+      - name: Create database schema
+        run: psql -h localhost -U postgres -d todo_db -f database/schema.sql 2>&1 | tee -a logs/integration.log
+      - name: API integration tests
+        working-directory: apps/api
+        env:
+          JEST_JUNIT_OUTPUT_DIR: ${{ github.workspace }}/reports/integration
+          JEST_JUNIT_OUTPUT_NAME: api-integration.xml
+          JEST_JUNIT_CLASSNAME: '{classname}'
+          JEST_JUNIT_TITLE: '{title}'
+          JEST_JUNIT_ANCESTOR_SEPARATOR: ' > '   # classname = "<source file> > <function>"
+          JEST_JUNIT_ADD_FILE_ATTRIBUTE: 'true'   # adds the test file path to every test case
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:integration -- --ci --reporters=default --reporters=jest-junit 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/integration.log"
+      - name: Build integration test report (HTML + Excel)
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --prefix scripts/reports --no-audit --no-fund --loglevel=error
+          node scripts/reports/generate-test-report.js --input reports/integration --output reports/integration-report             --name integration-test-report --title "Integration test report"
+      - name: Keep integration test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-report
+          path: reports/integration-report
+          if-no-files-found: ignore
+      - name: Keep JUnit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-integration
+          path: reports/integration
+          if-no-files-found: ignore
+      - name: Email - integration tests
+        if: failure() || (success() && inputs.stage_emails)
+        uses: ./.github/actions/notify
+        with:
+          template: ${{ job.status == 'success' && 'build-success' || 'build-failure' }}
+          stage: Integration tests
+          message: ${{ job.status == 'success' && 'The API worked correctly against a real PostgreSQL database.' || '' }}
+          log-file: ${{ github.workspace }}/logs/integration.log
+          summary-file: ${{ github.workspace }}/reports/integration-report/summary.json
+          attachments: ${{ github.workspace }}/reports/integration-report/integration-test-report.xlsx
+
+  # ---------------------------------------------------------------- 6. code quality (SonarQube, optional)
+  quality:
+    name: Code quality
+    needs: unit
+    runs-on: ubuntu-latest
+    env:
+      # If SONAR_TOKEN is not defined, the scan is skipped (with a notice) instead of failing.
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+    steps:
+      - name: SonarQube not configured
+        if: env.SONAR_TOKEN == ''
+        run: echo "::notice::SonarQube skipped because the SONAR_TOKEN secret is not set."
+      - uses: actions/checkout@v4
+        if: env.SONAR_TOKEN != ''
+        with:
+          fetch-depth: 0   # Sonar needs the full history for blame and "new code" detection
+      - run: echo "STAGE_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Get coverage from the unit stage
+        if: env.SONAR_TOKEN != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-api
+          path: apps/api/coverage
+      - name: Make lcov paths relative to the repo root
+        if: env.SONAR_TOKEN != ''
+        run: sed -i -E 's#^SF:(src/)#SF:apps/api/\1#' apps/api/coverage/lcov.info
+      - name: SonarQube scan (waits for the quality gate)
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v5
+        # Settings such as sonar.sources and sonar.qualitygate.wait=true are in sonar-project.properties.
+      - name: Email - code quality
+        if: env.SONAR_TOKEN != '' && (failure() || (success() && inputs.stage_emails))
+        uses: ./.github/actions/notify
+        with:
+          template: ${{ job.status == 'success' && 'build-success' || 'build-failure' }}
+          stage: Code quality (SonarQube)
+          message: ${{ job.status == 'success' && 'SonarQube analysis finished and the quality gate passed.' || 'SonarQube analysis failed or the quality gate was not met. Open the pipeline run for the scanner output.' }}
+
+  # ---------------------------------------------------------------- 7. report (always runs)
+  report:
+    name: Test report
+    needs: [install, build, unit, integration, quality]   # install is listed so a failed install turns the report red
+    if: ${{ !cancelled() }}      # run even when a stage failed, but not when the run was cancelled
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check test case versions
+        # Prints which test cases are new or changed without a version bump. Only a warning unless
+        # enforce_test_versions is true (then it fails CI, and CD does not start).
+        run: node scripts/testcases/update-registry.js --check ${{ inputs.enforce_test_versions && '--strict' || '' }}
+      - name: Download JUnit results from the test stages
+        uses: actions/download-artifact@v4
+        continue-on-error: true   # a stage that failed early may not have produced any
+        with:
+          pattern: reports-*
+          path: reports
+          merge-multiple: true
+      - name: Generate HTML report and summary
+        run: |
+          npm ci --prefix scripts/notify --no-audit --no-fund --loglevel=error
+          npm ci --prefix scripts/reports --no-audit --no-fund --loglevel=error
+          node scripts/reports/generate-test-report.js --input reports --output reports/test-report
+      - name: Keep the report (HTML, Excel, JSON, merged JUnit XML)
+        id: upload-report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: reports/test-report
+          if-no-files-found: warn
+      - name: Email - test execution report
+        if: always()
+        uses: ./.github/actions/notify
+        with:
+          template: test-report
+          stage: Test report
+          # If any stage failed the email is red even when every executed test passed.
+          status: ${{ contains(needs.*.result, 'failure') && 'failure' || '' }}
+          message: ${{ contains(needs.*.result, 'failure') && 'At least one pipeline stage failed. See the individual stage emails and the pipeline run.' || '' }}
+          summary-file: ${{ github.workspace }}/reports/test-report/summary.json
+          attachments: ${{ github.workspace }}/reports/test-report/test-report.xlsx,${{ github.workspace }}/reports/test-report/test-report.html
+          test-report-url: ${{ steps.upload-report.outputs.artifact-url }}

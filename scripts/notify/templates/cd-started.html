@@ -1,0 +1,8 @@
+<p style="margin:0 0 12px;"><strong>{{STAGE}}</strong> has started for <strong>{{PROJECT_NAME}}</strong>. Target environment: <strong>{{ENVIRONMENT}}</strong>.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:13px;margin:0 0 12px;">
+  <tr><td style="padding:3px 14px 3px 0;color:#64748b;">Source branch</td><td>{{BRANCH}}</td></tr>
+  <tr><td style="padding:3px 14px 3px 0;color:#64748b;">Commit</td><td><code>{{COMMIT}}</code></td></tr>
+  {{#IMAGE}}<tr><td style="padding:3px 14px 3px 0;color:#64748b;">Docker image</td><td><code>{{IMAGE}}</code></td></tr>{{/IMAGE}}
+</table>
+{{#APPROVAL_NOTE}}<p style="margin:0 0 12px;padding:10px 12px;background:#fffbeb;border-left:4px solid #b45309;border-radius:4px;color:#92400e;"><strong>Approval needed:</strong> {{APPROVAL_NOTE}}</p>{{/APPROVAL_NOTE}}
+{{#MESSAGE}}<p style="margin:0 0 12px;padding:10px 12px;background:{{STATUS_SOFT}};border-radius:6px;color:#1e3a8a;">{{MESSAGE}}</p>{{/MESSAGE}}

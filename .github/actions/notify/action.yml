@@ -1,0 +1,90 @@
+name: Send pipeline email
+description: >
+  Sends one HTML email (templates in scripts/notify/templates) using the SMTP settings
+  that the calling workflow exposes as MAIL_* environment variables. A mail problem never fails the job.
+
+# This is a "composite action": a reusable group of steps. The caller must run actions/checkout first,
+# because this action uses the scripts in the repository. Secrets are NOT read here; the workflow
+# exposes them as env (MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM, MAIL_TO, MAIL_CC),
+# and composite steps inherit the job's environment.
+
+inputs:
+  template:
+    description: ci-started | build-success | build-failure | test-report | cd-started | deploy-success | deploy-failure | rollback
+    required: true
+  stage:
+    description: Name of the pipeline stage shown in the email (for example "Unit tests").
+    required: false
+    default: ''
+  status:
+    description: Optional override of the colour/icon - success | failure | warning | info.
+    required: false
+    default: ''
+  message:
+    description: Extra sentence shown in the email body.
+    required: false
+    default: ''
+  log-file:
+    description: Log file whose last lines are included (secrets are masked).
+    required: false
+    default: ''
+  attachments:
+    description: Comma separated files to attach (max 5 MB each).
+    required: false
+    default: ''
+  summary-file:
+    description: summary.json produced by scripts/reports/generate-test-report.js.
+    required: false
+    default: ''
+  test-report-url:
+    description: Link to the stored test report artifact.
+    required: false
+    default: ''
+  image:
+    description: Docker image reference shown in CD emails.
+    required: false
+    default: ''
+  app-url:
+    description: Application URL shown in the success email.
+    required: false
+    default: ''
+  previous-version:
+    description: Image tag that was running before this deployment.
+    required: false
+    default: ''
+  rollback-result:
+    description: completed | failed (rollback / deploy-failure emails).
+    required: false
+    default: ''
+  approval-note:
+    description: Text telling readers that a manual approval is waiting.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Install notifier dependencies
+      shell: bash
+      # npm ci = exact versions from package-lock.json. Quiet because it runs in every job.
+      run: npm ci --prefix scripts/notify --no-audit --no-fund --loglevel=error
+
+    - name: Send email (${{ inputs.template }})
+      shell: bash
+      env:
+        NOTIFY_TEMPLATE: ${{ inputs.template }}
+        NOTIFY_STAGE: ${{ inputs.stage }}
+        NOTIFY_STATUS: ${{ inputs.status }}
+        NOTIFY_MESSAGE: ${{ inputs.message }}
+        NOTIFY_LOG_FILE: ${{ inputs.log-file }}
+        NOTIFY_ATTACHMENTS: ${{ inputs.attachments }}
+        NOTIFY_SUMMARY_FILE: ${{ inputs.summary-file }}
+        NOTIFY_TEST_REPORT_URL: ${{ inputs.test-report-url }}
+        NOTIFY_IMAGE: ${{ inputs.image }}
+        NOTIFY_APP_URL: ${{ inputs.app-url }}
+        NOTIFY_PREVIOUS_VERSION: ${{ inputs.previous-version }}
+        NOTIFY_ROLLBACK_RESULT: ${{ inputs.rollback-result }}
+        NOTIFY_APPROVAL_NOTE: ${{ inputs.approval-note }}
+      # Values go in through env (never pasted into the script text), so a commit message or
+      # branch name can not inject shell commands.
+      run: node scripts/notify/send-email.js

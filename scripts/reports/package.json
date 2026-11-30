@@ -1,0 +1,12 @@
+{
+  "name": "pipeline-reports",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds the HTML, JSON, merged JUnit and Excel test reports from JUnit XML files.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "fast-xml-parser": "^4.5.0"
+  }
+}
