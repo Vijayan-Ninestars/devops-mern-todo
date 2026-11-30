@@ -91,6 +91,28 @@ function testSummaryHtml(summary) {
   );
 }
 
+/** Small version label: v1.1 (grey), amber when the test changed or is new and its version was not raised yet. */
+function versionBadge(c) {
+  if (c.versionState === 'new') return `<span style="font:700 10px Arial,sans-serif;color:#92400e;background:#fef3c7;padding:2px 6px;border-radius:10px;">NEW</span>`;
+  if (c.versionState === 'unknown') return '<span style="color:#94a3b8;">-</span>';
+  const changed = c.versionState === 'modified';
+  return `<span style="font:700 11px Arial,sans-serif;color:${changed ? '#92400e' : '#334155'};background:${changed ? '#fef3c7' : '#e2e8f0'};padding:2px 6px;border-radius:10px;">v${escapeHtml(c.version)}${changed ? '*' : ''}</span>`;
+}
+
+/** Yellow note when tests changed but their versions were not raised (registry out of date). */
+function versionNoteHtml(summary) {
+  const v = summary && summary.versions;
+  if (!v) return '';
+  if (v.upToDate) {
+    return `<p style="margin:12px 0 0;font:12px Arial,sans-serif;color:#166534;">&#10004; All ${v.registered} test cases are versioned and up to date.</p>`;
+  }
+  return (
+    `<div style="margin:12px 0 0;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font:13px Arial,sans-serif;color:#92400e;">` +
+    `<strong>Test case versions need updating:</strong> ${v.new} new, ${v.modified} changed (marked *) and ${v.retired} removed test case(s) are not versioned yet. ` +
+    `Run <code>npm run testcases:update</code> and commit <code>test-case-registry.json</code>.</div>`
+  );
+}
+
 /** Table of test cases for the email body: failed first, then skipped, then passed (max `limit` rows). */
 function testCasesHtml(summary, limit = 60) {
   const cases = (summary && summary.cases) || [];
@@ -109,6 +131,7 @@ function testCasesHtml(summary, limit = 60) {
     .map(
       (c) =>
         `<tr><td style="${td}font-family:Consolas,Menlo,monospace;color:#64748b;white-space:nowrap;">${escapeHtml(c.id)}</td>` +
+        `<td style="${td}white-space:nowrap;" align="center">${versionBadge(c)}</td>` +
         `<td style="${td}"><strong>${escapeHtml(c.fn)}</strong><div style="font:10px Arial,sans-serif;color:#64748b;">${escapeHtml(c.source)}</div></td>` +
         `<td style="${td}">${escapeHtml(c.name)}</td>` +
         `<td style="${td}" align="center">${badge(c.status)}</td>` +
@@ -121,7 +144,7 @@ function testCasesHtml(summary, limit = 60) {
       : '';
   return (
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:12px Arial,sans-serif;border:1px solid #e2e8f0;">` +
-    `<tr style="background:#f1f5f9;color:#475569;font-size:11px;text-transform:uppercase;"><th align="left" style="padding:6px 8px;">TC ID</th><th align="left" style="padding:6px 8px;">Function (source file)</th>` +
+    `<tr style="background:#f1f5f9;color:#475569;font-size:11px;text-transform:uppercase;"><th align="left" style="padding:6px 8px;">TC ID</th><th style="padding:6px 8px;">Ver.</th><th align="left" style="padding:6px 8px;">Function (source file)</th>` +
     `<th align="left" style="padding:6px 8px;">Test case</th><th style="padding:6px 8px;">Status</th><th align="right" style="padding:6px 8px;">Time</th></tr>` +
     rows +
     `</table>` +
@@ -175,4 +198,4 @@ function failedTestsHtml(summary, mask) {
   return items + more;
 }
 
-module.exports = { buildMasker, stripAnsi, humanDuration, logTailHtml, testSummaryHtml, testCasesHtml, functionsHtml, failedTestsHtml };
+module.exports = { buildMasker, stripAnsi, humanDuration, logTailHtml, testSummaryHtml, testCasesHtml, functionsHtml, versionNoteHtml, failedTestsHtml };

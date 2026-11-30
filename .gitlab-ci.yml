@@ -243,6 +243,7 @@ test-report:
     NOTIFY_ATTACHMENTS: $CI_PROJECT_DIR/reports/test-report/test-report.xlsx,$CI_PROJECT_DIR/reports/test-report/test-report.html
     NOTIFY_TEST_REPORT_URL: $CI_JOB_URL/artifacts/browse/reports/test-report/
   script:
+    - node scripts/testcases/update-registry.js --check || true   # add --strict (and remove '|| true') to enforce
     - npm ci --prefix scripts/notify --no-audit --no-fund --loglevel=error
     - npm ci --prefix scripts/reports --no-audit --no-fund --loglevel=error
     - node scripts/reports/generate-test-report.js --input reports --output reports/test-report

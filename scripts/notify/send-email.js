@@ -21,7 +21,7 @@ const nodemailer = require('nodemailer');
 
 const { render, htmlToText } = require('./lib/render');
 const { buildContext, readJson } = require('./lib/context');
-const { buildMasker, logTailHtml, testSummaryHtml, testCasesHtml, functionsHtml, failedTestsHtml } = require('./lib/format');
+const { buildMasker, logTailHtml, testSummaryHtml, testCasesHtml, functionsHtml, versionNoteHtml, failedTestsHtml } = require('./lib/format');
 const registry = require('./lib/templates');
 
 const STATUS_STYLE = registry.STATUS_STYLE;
@@ -89,6 +89,7 @@ function buildEmail(name, env = process.env) {
     TEST_SUMMARY_HTML: testSummaryHtml(summary),
     TEST_CASES_HTML: testCasesHtml(summary),
     FUNCTIONS_HTML: functionsHtml(summary),
+    VERSION_NOTE_HTML: versionNoteHtml(summary),
     ATTACHMENTS_HTML: attachmentsHtml(attachInfo),
     FAILED_TESTS_HTML: failedTestsHtml(summary, mask),
     LOG_TAIL_HTML: logTailHtml(env.NOTIFY_LOG_FILE, Number(env.NOTIFY_LOG_LINES) || 60, mask),

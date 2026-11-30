@@ -16,6 +16,8 @@ const fs = require('fs');
 const path = require('path');
 const { XMLParser } = require('fast-xml-parser');   // installed by: npm ci --prefix scripts/reports
 const { writeExcel, testType } = require('./excel-report');
+const { scanAll } = require('../testcases/scan');
+const { loadRegistry, sync } = require('../testcases/registry');
 
 function arg(name, def) {
   const i = process.argv.indexOf(`--${name}`);
@@ -39,7 +41,7 @@ function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
     if (p.startsWith(OUTPUT)) return []; // never read our own output
-    return e.isDirectory() ? walk(p) : p.toLowerCase().endsWith('.xml') ? [p] : [];
+    return e.isDirectory() ? walk(p) : p.toLowerCase().endsWith('.xml') && e.name !== 'junit-merged.xml' ? [p] : [];
   });
 }
 
@@ -80,6 +82,7 @@ function classify(tc, label) {
     const parts = name.split(' > ');
     const title = parts.pop();
     return {
+      ancestors: [...parts],
       testFile: 'apps/web/' + classname,
       source: 'apps/web/' + classname.replace(/\.(test|spec)(\.[cm]?[jt]sx?)$/, '$2'),
       fn: parts.join(' > ') || '(whole file)',
@@ -92,10 +95,10 @@ function classify(tc, label) {
   if (parts.length && SRC.test(parts[0])) {
     const src = parts[0].replace(/\s*\(.*\)\s*$/, '');
     const full = /^(apps|src)\//.test(src) ? src : (isWeb ? 'apps/web/' : 'apps/api/src/') + src;
-    return { testFile, source: full, fn: parts.slice(1).join(' > ') || '(whole file)', title: name };
+    return { ancestors: parts, testFile, source: full, fn: parts.slice(1).join(' > ') || '(whole file)', title: name };
   }
   const guess = testFile ? testFile.split('/').pop().replace(/\.(test|spec)(\.[cm]?[jt]sx?)$/, '$2') : '(unknown)';
-  return { testFile, source: guess, fn: parts.join(' > ') || '(general)', title: name };
+  return { ancestors: parts, testFile, source: guess, fn: parts.join(' > ') || '(general)', title: name };
 }
 
 function parseFile(file) {
@@ -119,6 +122,7 @@ function parseFile(file) {
       source: c.source,
       fn: c.fn,
       testFile: c.testFile,
+      key: `${c.testFile}::${c.ancestors.join(' > ')}::${c.title}`, // same key as scripts/testcases/scan.js
       group: c.fn, // kept for older code paths
       name: c.title,
       time: Number(tc['@_time'] || 0),
@@ -154,17 +158,56 @@ async function main() {
   };
 
   // Every test case, numbered exactly like the Excel sheet (TC-001, TC-002, ...). Used by the email body.
+  // Permanent ID + version of every test case come from test-case-registry.json (see scripts/testcases).
+  // versionState: current = registry matches the code | modified = code changed but version not raised
+  //               new = test not in the registry yet   | unknown = test could not be matched
+  const registry = loadRegistry();
+  const { cases: scanned } = scanAll();
   let seq = 0;
   summary.cases = groups.flatMap((g) =>
-    g.results.map((r) => ({
-      id: `TC-${String(++seq).padStart(3, '0')}`,
-      type: testType(g.label),
-      source: r.source,
-      fn: r.fn,
-      testFile: r.testFile,
-      name: r.name,
-      status: r.status,
-      time: r.time,
+    g.results.map((r) => {
+      seq += 1;
+      const entry = registry.cases[r.key];
+      const now = scanned.get(r.key);
+      let versionState = 'unknown';
+      if (entry) versionState = now && now.hash !== entry.hash ? 'modified' : 'current';
+      else if (now) versionState = 'new';
+      return {
+        id: entry ? entry.id : `NEW-${String(seq).padStart(3, '0')}`,
+        version: entry ? entry.version : '-',
+        versionState,
+        type: testType(g.label),
+        source: r.source,
+        fn: r.fn,
+        testFile: r.testFile,
+        name: r.name,
+        status: r.status,
+        time: r.time,
+      };
+    })
+  );
+  const drift = sync(JSON.parse(JSON.stringify(registry)), scanned); // what is out of date (nothing is written)
+  summary.versions = {
+    registered: Object.keys(registry.cases).length,
+    new: drift.created.length,
+    modified: drift.changed.length,
+    retired: drift.retired.length,
+    upToDate: drift.created.length + drift.changed.length + drift.retired.length === 0,
+  };
+  // every version of every test case, for the "Version History" sheet
+  summary.versionHistory = Object.values(registry.cases).flatMap((e) =>
+    e.history.map((h) => ({
+      id: e.id,
+      version: h.version,
+      date: h.date,
+      commit: h.commit || '',
+      change: h.change,
+      fn: (e.ancestors || []).slice(1).join(' > ') || (e.ancestors || []).join(' > '),
+      source: (e.ancestors || [])[0] || '',
+      name: e.title,
+      testFile: e.testFile,
+      status: e.status,
+      current: e.version === h.version,
     }))
   );
 
@@ -230,6 +273,13 @@ function mergedJunit(summary, groups) {
 const sum2 = (arr) => Math.round(arr.reduce((a, r) => a + r.time, 0) * 100) / 100;
 
 function renderHtml(s, groups, meta) {
+  const caseByKey = new Map(s.cases.map((c, i) => [i, c]));
+  let idx = 0;
+  const verOf = (r) => {
+    const c = caseByKey.get(r.__i);
+    return c ? (c.version === '-' ? 'not versioned' : 'v' + c.version + (c.versionState === 'modified' ? ' (changed)' : '')) : '';
+  };
+  groups.forEach((g) => g.results.forEach((r) => { r.__i = idx++; }));
   const ok = s.failed === 0 && s.total > 0;
   const color = s.total === 0 ? '#b45309' : ok ? '#15803d' : '#b42318';
   const label = s.total === 0 ? 'NO RESULTS' : ok ? 'ALL TESTS PASSED' : `${s.failed} TEST(S) FAILED`;
@@ -261,9 +311,9 @@ function renderHtml(s, groups, meta) {
   const details = groups
     .map(
       (g) =>
-        `<details><summary>${esc(g.label)} <span>(${g.results.length} tests)</span></summary><table class="list"><tr><th>Status</th><th>Source file</th><th>Function</th><th>Test case</th><th class="n">Time</th></tr>` +
+        `<details><summary>${esc(g.label)} <span>(${g.results.length} tests)</span></summary><table class="list"><tr><th>Status</th><th>Version</th><th>Source file</th><th>Function</th><th>Test case</th><th class="n">Time</th></tr>` +
         g.results
-          .map((r) => `<tr class="${r.status}"><td><span class="b ${r.status}">${r.status}</span></td><td>${esc(r.source)}</td><td>${esc(r.fn)}</td><td>${esc(r.name)}</td><td class="n">${r.time}s</td></tr>`)
+          .map((r) => `<tr class="${r.status}"><td><span class="b ${r.status}">${r.status}</span></td><td>${esc(verOf(r))}</td><td>${esc(r.source)}</td><td>${esc(r.fn)}</td><td>${esc(r.name)}</td><td class="n">${r.time}s</td></tr>`)
           .join('') +
         `</table></details>`
     )

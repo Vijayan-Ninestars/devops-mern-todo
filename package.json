@@ -8,7 +8,11 @@
     "install:all": "npm install && npm install --prefix apps/api && npm install --prefix apps/web",
     "build": "npm run build --prefix apps/web",
     "start": "npm run start --prefix apps/api",
-    "serve": "npm run build && npm run start"
+    "serve": "npm run build && npm run start",
+    "testcases:update": "node scripts/testcases/update-registry.js",
+    "testcases:check": "node scripts/testcases/update-registry.js --check",
+    "testcases:list": "node scripts/testcases/update-registry.js --list",
+    "testcases:selftest": "node --test scripts/testcases"
   },
   "devDependencies": {
     "concurrently": "^9.0.0"

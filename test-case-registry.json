@@ -1,0 +1,2166 @@
+{
+  "schema": 1,
+  "nextId": 100,
+  "cases": {
+    "apps/api/tests/api/app.headers.test.js::app.js > GET /health::returns 200 with status ok": {
+      "id": "TC-001",
+      "version": "1.0",
+      "hash": "30c380a0e8e5",
+      "title": "returns 200 with status ok",
+      "testFile": "apps/api/tests/api/app.headers.test.js",
+      "ancestors": [
+        "app.js",
+        "GET /health"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/api/app.headers.test.js::app.js > security headers (plain-HTTP deployment)::CSP does not force https upgrades and HSTS is off": {
+      "id": "TC-002",
+      "version": "1.0",
+      "hash": "67a695c7416e",
+      "title": "CSP does not force https upgrades and HSTS is off",
+      "testFile": "apps/api/tests/api/app.headers.test.js",
+      "ancestors": [
+        "app.js",
+        "security headers (plain-HTTP deployment)"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/api/todos.routes.test.js::modules/todos/todos.routes.js > GET /api/todos::returns 200 and the list of todos": {
+      "id": "TC-003",
+      "version": "1.0",
+      "hash": "696d89c06577",
+      "title": "returns 200 and the list of todos",
+      "testFile": "apps/api/tests/api/todos.routes.test.js",
+      "ancestors": [
+        "modules/todos/todos.routes.js",
+        "GET /api/todos"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/api/todos.routes.test.js::modules/todos/todos.routes.js > POST /api/todos::returns 201 and saves a trimmed title": {
+      "id": "TC-004",
+      "version": "1.0",
+      "hash": "16dc4039dbdd",
+      "title": "returns 201 and saves a trimmed title",
+      "testFile": "apps/api/tests/api/todos.routes.test.js",
+      "ancestors": [
+        "modules/todos/todos.routes.js",
+        "POST /api/todos"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/api/todos.routes.test.js::modules/todos/todos.routes.js > POST /api/todos::returns 400 and a field error when the title is empty": {
+      "id": "TC-005",
+      "version": "1.0",
+      "hash": "0334ad2fa544",
+      "title": "returns 400 and a field error when the title is empty",
+      "testFile": "apps/api/tests/api/todos.routes.test.js",
+      "ancestors": [
+        "modules/todos/todos.routes.js",
+        "POST /api/todos"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/api/todos.routes.test.js::modules/todos/todos.routes.js > PUT /api/todos/:id::returns 200 and the updated todo": {
+      "id": "TC-006",
+      "version": "1.0",
+      "hash": "5dbace5bd2f4",
+      "title": "returns 200 and the updated todo",
+      "testFile": "apps/api/tests/api/todos.routes.test.js",
+      "ancestors": [
+        "modules/todos/todos.routes.js",
+        "PUT /api/todos/:id"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/api/todos.routes.test.js::modules/todos/todos.routes.js > PUT /api/todos/:id::returns 404 for an unknown id": {
+      "id": "TC-007",
+      "version": "1.0",
+      "hash": "58d3c52044f6",
+      "title": "returns 404 for an unknown id",
+      "testFile": "apps/api/tests/api/todos.routes.test.js",
+      "ancestors": [
+        "modules/todos/todos.routes.js",
+        "PUT /api/todos/:id"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/api/todos.routes.test.js::modules/todos/todos.routes.js > PATCH /api/todos/:id/toggle::returns 200 and the todo with its done state flipped": {
+      "id": "TC-008",
+      "version": "1.0",
+      "hash": "c2030bebe42f",
+      "title": "returns 200 and the todo with its done state flipped",
+      "testFile": "apps/api/tests/api/todos.routes.test.js",
+      "ancestors": [
+        "modules/todos/todos.routes.js",
+        "PATCH /api/todos/:id/toggle"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/api/todos.routes.test.js::modules/todos/todos.routes.js > DELETE /api/todos/:id::returns 200 and deletes the todo": {
+      "id": "TC-009",
+      "version": "1.0",
+      "hash": "56c4979fe43d",
+      "title": "returns 200 and deletes the todo",
+      "testFile": "apps/api/tests/api/todos.routes.test.js",
+      "ancestors": [
+        "modules/todos/todos.routes.js",
+        "DELETE /api/todos/:id"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/api/todos.routes.test.js::modules/todos/todos.routes.js > DELETE /api/todos/:id::returns 400 for a non-numeric id": {
+      "id": "TC-010",
+      "version": "1.0",
+      "hash": "7d7b7ab5b483",
+      "title": "returns 400 for a non-numeric id",
+      "testFile": "apps/api/tests/api/todos.routes.test.js",
+      "ancestors": [
+        "modules/todos/todos.routes.js",
+        "DELETE /api/todos/:id"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/api/todos.routes.test.js::modules/todos/todos.routes.js > unknown route::returns 404 with a message that names the route": {
+      "id": "TC-011",
+      "version": "1.0",
+      "hash": "cc7f16b09539",
+      "title": "returns 404 with a message that names the route",
+      "testFile": "apps/api/tests/api/todos.routes.test.js",
+      "ancestors": [
+        "modules/todos/todos.routes.js",
+        "unknown route"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/integration/todos.db.test.js::modules/todos/todos.repository.js (real PostgreSQL) > create / list / update / toggle / remove::works end to end against the real database": {
+      "id": "TC-012",
+      "version": "1.0",
+      "hash": "32589e70b69c",
+      "title": "works end to end against the real database",
+      "testFile": "apps/api/tests/integration/todos.db.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js (real PostgreSQL)",
+        "create / list / update / toggle / remove"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/integration/todos.db.test.js::modules/todos/todos.repository.js (real PostgreSQL) > input validation::rejects an empty title before it reaches the database": {
+      "id": "TC-013",
+      "version": "1.0",
+      "hash": "2adaec0558b6",
+      "title": "rejects an empty title before it reaches the database",
+      "testFile": "apps/api/tests/integration/todos.db.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js (real PostgreSQL)",
+        "input validation"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/env.config.test.js::config/env.js > database settings::reads user, password and database name from the environment": {
+      "id": "TC-014",
+      "version": "1.0",
+      "hash": "7b6e0bd1dd2a",
+      "title": "reads user, password and database name from the environment",
+      "testFile": "apps/api/tests/unit/env.config.test.js",
+      "ancestors": [
+        "config/env.js",
+        "database settings"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/env.config.test.js::config/env.js > database settings::uses localhost:5432 when host and port are not set": {
+      "id": "TC-015",
+      "version": "1.0",
+      "hash": "8a31ec11031d",
+      "title": "uses localhost:5432 when host and port are not set",
+      "testFile": "apps/api/tests/unit/env.config.test.js",
+      "ancestors": [
+        "config/env.js",
+        "database settings"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/env.config.test.js::config/env.js > database settings::converts the port to a number": {
+      "id": "TC-016",
+      "version": "1.0",
+      "hash": "be05532d5c32",
+      "title": "converts the port to a number",
+      "testFile": "apps/api/tests/unit/env.config.test.js",
+      "ancestors": [
+        "config/env.js",
+        "database settings"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/env.config.test.js::config/env.js > database settings::throws a clear error when DB_USER is missing": {
+      "id": "TC-017",
+      "version": "1.0",
+      "hash": "acc3af2739b9",
+      "title": "throws a clear error when DB_USER is missing",
+      "testFile": "apps/api/tests/unit/env.config.test.js",
+      "ancestors": [
+        "config/env.js",
+        "database settings"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/env.config.test.js::config/env.js > database settings::throws when DB_PASSWORD is missing": {
+      "id": "TC-018",
+      "version": "1.0",
+      "hash": "6e5a94e4665c",
+      "title": "throws when DB_PASSWORD is missing",
+      "testFile": "apps/api/tests/unit/env.config.test.js",
+      "ancestors": [
+        "config/env.js",
+        "database settings"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/env.config.test.js::config/env.js > database settings::throws when DB_NAME is missing": {
+      "id": "TC-019",
+      "version": "1.0",
+      "hash": "7fa70caa7509",
+      "title": "throws when DB_NAME is missing",
+      "testFile": "apps/api/tests/unit/env.config.test.js",
+      "ancestors": [
+        "config/env.js",
+        "database settings"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/env.config.test.js::config/env.js > server settings::uses port 5000 and development mode by default": {
+      "id": "TC-020",
+      "version": "1.0",
+      "hash": "19bc431dd796",
+      "title": "uses port 5000 and development mode by default",
+      "testFile": "apps/api/tests/unit/env.config.test.js",
+      "ancestors": [
+        "config/env.js",
+        "server settings"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/env.config.test.js::config/env.js > server settings::reads PORT and NODE_ENV when they are set": {
+      "id": "TC-021",
+      "version": "1.0",
+      "hash": "7ae5caf0a673",
+      "title": "reads PORT and NODE_ENV when they are set",
+      "testFile": "apps/api/tests/unit/env.config.test.js",
+      "ancestors": [
+        "config/env.js",
+        "server settings"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/errorHandler.test.js::middleware/errorHandler.js > notFoundHandler()::forwards a 404 error that names the method and the url": {
+      "id": "TC-022",
+      "version": "1.0",
+      "hash": "a1f21d6754af",
+      "title": "forwards a 404 error that names the method and the url",
+      "testFile": "apps/api/tests/unit/errorHandler.test.js",
+      "ancestors": [
+        "middleware/errorHandler.js",
+        "notFoundHandler()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/errorHandler.test.js::middleware/errorHandler.js > errorHandler()::answers with the status code and message of an ApiError": {
+      "id": "TC-023",
+      "version": "1.0",
+      "hash": "93c6c8da63b6",
+      "title": "answers with the status code and message of an ApiError",
+      "testFile": "apps/api/tests/unit/errorHandler.test.js",
+      "ancestors": [
+        "middleware/errorHandler.js",
+        "errorHandler()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/errorHandler.test.js::middleware/errorHandler.js > errorHandler()::uses status 500 for an unexpected error and logs it": {
+      "id": "TC-024",
+      "version": "1.0",
+      "hash": "6264b0eacd73",
+      "title": "uses status 500 for an unexpected error and logs it",
+      "testFile": "apps/api/tests/unit/errorHandler.test.js",
+      "ancestors": [
+        "middleware/errorHandler.js",
+        "errorHandler()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/errorHandler.test.js::middleware/errorHandler.js > errorHandler()::does not log client errors (4xx)": {
+      "id": "TC-025",
+      "version": "1.0",
+      "hash": "9b67477647d2",
+      "title": "does not log client errors (4xx)",
+      "testFile": "apps/api/tests/unit/errorHandler.test.js",
+      "ancestors": [
+        "middleware/errorHandler.js",
+        "errorHandler()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/errorHandler.test.js::middleware/errorHandler.js > errorHandler()::hides the stack trace outside development": {
+      "id": "TC-026",
+      "version": "1.0",
+      "hash": "bc4d93fb4c63",
+      "title": "hides the stack trace outside development",
+      "testFile": "apps/api/tests/unit/errorHandler.test.js",
+      "ancestors": [
+        "middleware/errorHandler.js",
+        "errorHandler()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/errorHandler.test.js::middleware/errorHandler.js > errorHandler()::includes the stack trace in development": {
+      "id": "TC-027",
+      "version": "1.0",
+      "hash": "c720701ffb68",
+      "title": "includes the stack trace in development",
+      "testFile": "apps/api/tests/unit/errorHandler.test.js",
+      "ancestors": [
+        "middleware/errorHandler.js",
+        "errorHandler()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.controller.test.js::modules/todos/todos.controller.js > list()::answers 200 with the todos from the service": {
+      "id": "TC-028",
+      "version": "1.0",
+      "hash": "4abbc029edc8",
+      "title": "answers 200 with the todos from the service",
+      "testFile": "apps/api/tests/unit/todos.controller.test.js",
+      "ancestors": [
+        "modules/todos/todos.controller.js",
+        "list()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.controller.test.js::modules/todos/todos.controller.js > create()::sends the request body to the service and answers 201": {
+      "id": "TC-029",
+      "version": "1.0",
+      "hash": "30e4d02f9710",
+      "title": "sends the request body to the service and answers 201",
+      "testFile": "apps/api/tests/unit/todos.controller.test.js",
+      "ancestors": [
+        "modules/todos/todos.controller.js",
+        "create()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.controller.test.js::modules/todos/todos.controller.js > update()::sends the id and body to the service and answers 200": {
+      "id": "TC-030",
+      "version": "1.0",
+      "hash": "2dd183abf750",
+      "title": "sends the id and body to the service and answers 200",
+      "testFile": "apps/api/tests/unit/todos.controller.test.js",
+      "ancestors": [
+        "modules/todos/todos.controller.js",
+        "update()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.controller.test.js::modules/todos/todos.controller.js > toggle()::toggles the todo with the given id": {
+      "id": "TC-031",
+      "version": "1.0",
+      "hash": "616aca419b24",
+      "title": "toggles the todo with the given id",
+      "testFile": "apps/api/tests/unit/todos.controller.test.js",
+      "ancestors": [
+        "modules/todos/todos.controller.js",
+        "toggle()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.controller.test.js::modules/todos/todos.controller.js > remove()::deletes the todo and answers with \"Todo deleted\"": {
+      "id": "TC-032",
+      "version": "1.0",
+      "hash": "a716ed093695",
+      "title": "deletes the todo and answers with \"Todo deleted\"",
+      "testFile": "apps/api/tests/unit/todos.controller.test.js",
+      "ancestors": [
+        "modules/todos/todos.controller.js",
+        "remove()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.controller.test.js::modules/todos/todos.controller.js > remove()::passes a service error on (the error handler answers 404)": {
+      "id": "TC-033",
+      "version": "1.0",
+      "hash": "76820c672ff8",
+      "title": "passes a service error on (the error handler answers 404)",
+      "testFile": "apps/api/tests/unit/todos.controller.test.js",
+      "ancestors": [
+        "modules/todos/todos.controller.js",
+        "remove()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.repository.test.js::modules/todos/todos.repository.js > findAll()::returns the rows of the query, not found rows are an empty list": {
+      "id": "TC-034",
+      "version": "1.0",
+      "hash": "e885d588afff",
+      "title": "returns the rows of the query, not found rows are an empty list",
+      "testFile": "apps/api/tests/unit/todos.repository.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js",
+        "findAll()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.repository.test.js::modules/todos/todos.repository.js > findAll()::orders open todos first, newest first": {
+      "id": "TC-035",
+      "version": "1.0",
+      "hash": "c208713d90b9",
+      "title": "orders open todos first, newest first",
+      "testFile": "apps/api/tests/unit/todos.repository.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js",
+        "findAll()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.repository.test.js::modules/todos/todos.repository.js > findById()::returns the matching todo": {
+      "id": "TC-036",
+      "version": "1.0",
+      "hash": "3eccb24bc213",
+      "title": "returns the matching todo",
+      "testFile": "apps/api/tests/unit/todos.repository.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js",
+        "findById()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.repository.test.js::modules/todos/todos.repository.js > findById()::returns null when no row matches": {
+      "id": "TC-037",
+      "version": "1.0",
+      "hash": "3e94c0276697",
+      "title": "returns null when no row matches",
+      "testFile": "apps/api/tests/unit/todos.repository.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js",
+        "findById()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.repository.test.js::modules/todos/todos.repository.js > create()::inserts title and description, then returns the saved todo": {
+      "id": "TC-038",
+      "version": "1.0",
+      "hash": "b6f84f05ce0a",
+      "title": "inserts title and description, then returns the saved todo",
+      "testFile": "apps/api/tests/unit/todos.repository.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js",
+        "create()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.repository.test.js::modules/todos/todos.repository.js > create()::stores null when there is no description": {
+      "id": "TC-039",
+      "version": "1.0",
+      "hash": "ba9757e3fe3b",
+      "title": "stores null when there is no description",
+      "testFile": "apps/api/tests/unit/todos.repository.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js",
+        "create()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.repository.test.js::modules/todos/todos.repository.js > update()::updates the row and returns the new version": {
+      "id": "TC-040",
+      "version": "1.0",
+      "hash": "240594e5c652",
+      "title": "updates the row and returns the new version",
+      "testFile": "apps/api/tests/unit/todos.repository.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js",
+        "update()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.repository.test.js::modules/todos/todos.repository.js > update()::defaults description to null and isDone to false": {
+      "id": "TC-041",
+      "version": "1.0",
+      "hash": "2c8c3da53096",
+      "title": "defaults description to null and isDone to false",
+      "testFile": "apps/api/tests/unit/todos.repository.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js",
+        "update()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.repository.test.js::modules/todos/todos.repository.js > toggle()::flips td_is_done in the database and returns the todo": {
+      "id": "TC-042",
+      "version": "1.0",
+      "hash": "e58194aa1bed",
+      "title": "flips td_is_done in the database and returns the todo",
+      "testFile": "apps/api/tests/unit/todos.repository.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js",
+        "toggle()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.repository.test.js::modules/todos/todos.repository.js > remove()::deletes the row with the given id": {
+      "id": "TC-043",
+      "version": "1.0",
+      "hash": "6d92b23661fb",
+      "title": "deletes the row with the given id",
+      "testFile": "apps/api/tests/unit/todos.repository.test.js",
+      "ancestors": [
+        "modules/todos/todos.repository.js",
+        "remove()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > list()::returns all todos from the repository": {
+      "id": "TC-044",
+      "version": "1.0",
+      "hash": "289c394483c1",
+      "title": "returns all todos from the repository",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "list()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > list()::returns an empty array when there are no todos": {
+      "id": "TC-045",
+      "version": "1.0",
+      "hash": "c3aac68c77b1",
+      "title": "returns an empty array when there are no todos",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "list()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > getById()::returns the todo when it exists": {
+      "id": "TC-046",
+      "version": "1.0",
+      "hash": "d53cef6f8f32",
+      "title": "returns the todo when it exists",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "getById()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > getById()::throws a 404 error when the todo does not exist": {
+      "id": "TC-047",
+      "version": "1.0",
+      "hash": "d509c5e9ffea",
+      "title": "throws a 404 error when the todo does not exist",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "getById()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > create()::saves the data through the repository and returns the new todo": {
+      "id": "TC-048",
+      "version": "1.0",
+      "hash": "12504c5f7ca9",
+      "title": "saves the data through the repository and returns the new todo",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "create()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > update()::checks that the todo exists, then updates it": {
+      "id": "TC-049",
+      "version": "1.0",
+      "hash": "fbe85c00b2e6",
+      "title": "checks that the todo exists, then updates it",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "update()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > update()::throws 404 and does not update when the todo is missing": {
+      "id": "TC-050",
+      "version": "1.0",
+      "hash": "881ae07491a9",
+      "title": "throws 404 and does not update when the todo is missing",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "update()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > toggle()::flips the done state of an existing todo": {
+      "id": "TC-051",
+      "version": "1.0",
+      "hash": "c0f54badcf2d",
+      "title": "flips the done state of an existing todo",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "toggle()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > toggle()::throws 404 and does not toggle when the todo is missing": {
+      "id": "TC-052",
+      "version": "1.0",
+      "hash": "138712424a5e",
+      "title": "throws 404 and does not toggle when the todo is missing",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "toggle()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > remove()::deletes an existing todo and returns the deleted todo": {
+      "id": "TC-053",
+      "version": "1.0",
+      "hash": "bfa448ff3c29",
+      "title": "deletes an existing todo and returns the deleted todo",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "remove()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.service.test.js::modules/todos/todos.service.js > remove()::does not delete anything when the todo is missing": {
+      "id": "TC-054",
+      "version": "1.0",
+      "hash": "6ad3dd761c46",
+      "title": "does not delete anything when the todo is missing",
+      "testFile": "apps/api/tests/unit/todos.service.test.js",
+      "ancestors": [
+        "modules/todos/todos.service.js",
+        "remove()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > createTodoSchema::accepts a title with an optional description": {
+      "id": "TC-055",
+      "version": "1.0",
+      "hash": "27bf31003a76",
+      "title": "accepts a title with an optional description",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "createTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > createTodoSchema::trims spaces around the title": {
+      "id": "TC-056",
+      "version": "1.0",
+      "hash": "7d1635ac7a68",
+      "title": "trims spaces around the title",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "createTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > createTodoSchema::turns a missing or blank description into null": {
+      "id": "TC-057",
+      "version": "1.0",
+      "hash": "d8dcf8143bc2",
+      "title": "turns a missing or blank description into null",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "createTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > createTodoSchema::rejects an empty or whitespace-only title": {
+      "id": "TC-058",
+      "version": "1.0",
+      "hash": "34dad3a4e8b1",
+      "title": "rejects an empty or whitespace-only title",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "createTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > createTodoSchema::rejects a missing title": {
+      "id": "TC-059",
+      "version": "1.0",
+      "hash": "a16d0c141d9e",
+      "title": "rejects a missing title",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "createTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > createTodoSchema::rejects a title longer than 200 characters": {
+      "id": "TC-060",
+      "version": "1.0",
+      "hash": "bd387562d03c",
+      "title": "rejects a title longer than 200 characters",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "createTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > createTodoSchema::rejects a description longer than 500 characters": {
+      "id": "TC-061",
+      "version": "1.0",
+      "hash": "11ffe172b558",
+      "title": "rejects a description longer than 500 characters",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "createTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > updateTodoSchema::accepts a valid id and body, and converts the id to a number": {
+      "id": "TC-062",
+      "version": "1.0",
+      "hash": "64c52cb4ed62",
+      "title": "accepts a valid id and body, and converts the id to a number",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "updateTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > updateTodoSchema::defaults isDone to false when it is not sent": {
+      "id": "TC-063",
+      "version": "1.0",
+      "hash": "f5bf23499218",
+      "title": "defaults isDone to false when it is not sent",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "updateTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > updateTodoSchema::rejects a non-numeric id": {
+      "id": "TC-064",
+      "version": "1.0",
+      "hash": "821adc02d041",
+      "title": "rejects a non-numeric id",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "updateTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > updateTodoSchema::rejects an empty title": {
+      "id": "TC-065",
+      "version": "1.0",
+      "hash": "80a1147f630d",
+      "title": "rejects an empty title",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "updateTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > updateTodoSchema::rejects isDone that is not a boolean": {
+      "id": "TC-066",
+      "version": "1.0",
+      "hash": "80df12c8ecf3",
+      "title": "rejects isDone that is not a boolean",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "updateTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > toggleTodoSchema::accepts a positive integer id": {
+      "id": "TC-067",
+      "version": "1.0",
+      "hash": "be26d41b1bb8",
+      "title": "accepts a positive integer id",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "toggleTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > toggleTodoSchema::rejects zero, negative and decimal ids": {
+      "id": "TC-068",
+      "version": "1.0",
+      "hash": "248685c99137",
+      "title": "rejects zero, negative and decimal ids",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "toggleTodoSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/todos.validators.test.js::modules/todos/todos.validators.js > idParamSchema::is the same id rule that toggleTodoSchema uses": {
+      "id": "TC-069",
+      "version": "1.0",
+      "hash": "1771989e8d37",
+      "title": "is the same id rule that toggleTodoSchema uses",
+      "testFile": "apps/api/tests/unit/todos.validators.test.js",
+      "ancestors": [
+        "modules/todos/todos.validators.js",
+        "idParamSchema"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/utils.test.js::utils/ApiError.js > constructor::is an Error that carries a status code, message and details": {
+      "id": "TC-070",
+      "version": "1.0",
+      "hash": "7c48db64f1a1",
+      "title": "is an Error that carries a status code, message and details",
+      "testFile": "apps/api/tests/unit/utils.test.js",
+      "ancestors": [
+        "utils/ApiError.js",
+        "constructor"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/utils.test.js::utils/ApiError.js > badRequest()::creates a 400 error with details": {
+      "id": "TC-071",
+      "version": "1.0",
+      "hash": "038a30d041e0",
+      "title": "creates a 400 error with details",
+      "testFile": "apps/api/tests/unit/utils.test.js",
+      "ancestors": [
+        "utils/ApiError.js",
+        "badRequest()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/utils.test.js::utils/ApiError.js > notFound()::creates a 404 error with a default message": {
+      "id": "TC-072",
+      "version": "1.0",
+      "hash": "99e4b13f10b0",
+      "title": "creates a 404 error with a default message",
+      "testFile": "apps/api/tests/unit/utils.test.js",
+      "ancestors": [
+        "utils/ApiError.js",
+        "notFound()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/utils.test.js::utils/ApiError.js > notFound()::uses the message you give it": {
+      "id": "TC-073",
+      "version": "1.0",
+      "hash": "729e97f2b60c",
+      "title": "uses the message you give it",
+      "testFile": "apps/api/tests/unit/utils.test.js",
+      "ancestors": [
+        "utils/ApiError.js",
+        "notFound()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/utils.test.js::utils/ApiResponse.js > ok()::sends 200 with success true, the data and a default message": {
+      "id": "TC-074",
+      "version": "1.0",
+      "hash": "af677b999e82",
+      "title": "sends 200 with success true, the data and a default message",
+      "testFile": "apps/api/tests/unit/utils.test.js",
+      "ancestors": [
+        "utils/ApiResponse.js",
+        "ok()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/utils.test.js::utils/ApiResponse.js > created()::sends 201 with a \"Created successfully\" default message": {
+      "id": "TC-075",
+      "version": "1.0",
+      "hash": "13a140f14302",
+      "title": "sends 201 with a \"Created successfully\" default message",
+      "testFile": "apps/api/tests/unit/utils.test.js",
+      "ancestors": [
+        "utils/ApiResponse.js",
+        "created()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/utils.test.js::utils/ApiResponse.js > send()::marks success as false for status codes of 400 and above": {
+      "id": "TC-076",
+      "version": "1.0",
+      "hash": "e7d74edab4cd",
+      "title": "marks success as false for status codes of 400 and above",
+      "testFile": "apps/api/tests/unit/utils.test.js",
+      "ancestors": [
+        "utils/ApiResponse.js",
+        "send()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/validate.middleware.test.js::middleware/validate.js > validate()::calls next() with no error when the request is valid": {
+      "id": "TC-077",
+      "version": "1.0",
+      "hash": "dd34cc595a5f",
+      "title": "calls next() with no error when the request is valid",
+      "testFile": "apps/api/tests/unit/validate.middleware.test.js",
+      "ancestors": [
+        "middleware/validate.js",
+        "validate()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/validate.middleware.test.js::middleware/validate.js > validate()::replaces req.body and req.params with the cleaned values": {
+      "id": "TC-078",
+      "version": "1.0",
+      "hash": "8bbc34ef030d",
+      "title": "replaces req.body and req.params with the cleaned values",
+      "testFile": "apps/api/tests/unit/validate.middleware.test.js",
+      "ancestors": [
+        "middleware/validate.js",
+        "validate()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/validate.middleware.test.js::middleware/validate.js > validate()::passes a 400 \"Validation failed\" error to next() for invalid input": {
+      "id": "TC-079",
+      "version": "1.0",
+      "hash": "576f178bda40",
+      "title": "passes a 400 \"Validation failed\" error to next() for invalid input",
+      "testFile": "apps/api/tests/unit/validate.middleware.test.js",
+      "ancestors": [
+        "middleware/validate.js",
+        "validate()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/validate.middleware.test.js::middleware/validate.js > validate()::lists the errors by field name, for example { title: [...] }": {
+      "id": "TC-080",
+      "version": "1.0",
+      "hash": "11b1a2a858fb",
+      "title": "lists the errors by field name, for example { title: [...] }",
+      "testFile": "apps/api/tests/unit/validate.middleware.test.js",
+      "ancestors": [
+        "middleware/validate.js",
+        "validate()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/api/tests/unit/validate.middleware.test.js::middleware/validate.js > validate()::reports errors from every part of the request": {
+      "id": "TC-081",
+      "version": "1.0",
+      "hash": "b287597516ae",
+      "title": "reports errors from every part of the request",
+      "testFile": "apps/api/tests/unit/validate.middleware.test.js",
+      "ancestors": [
+        "middleware/validate.js",
+        "validate()"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoForm.test.jsx::TodoForm validation::Add button is disabled when the title is empty": {
+      "id": "TC-082",
+      "version": "1.0",
+      "hash": "d44254c694f9",
+      "title": "Add button is disabled when the title is empty",
+      "testFile": "apps/web/src/components/todos/TodoForm.test.jsx",
+      "ancestors": [
+        "TodoForm validation"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoForm.test.jsx::TodoForm validation::Add button stays disabled for a whitespace-only title": {
+      "id": "TC-083",
+      "version": "1.0",
+      "hash": "4c5be32ddf7c",
+      "title": "Add button stays disabled for a whitespace-only title",
+      "testFile": "apps/web/src/components/todos/TodoForm.test.jsx",
+      "ancestors": [
+        "TodoForm validation"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoForm.test.jsx::TodoForm validation::Add button enables once a real title is typed": {
+      "id": "TC-084",
+      "version": "1.0",
+      "hash": "a7e8aedfeb78",
+      "title": "Add button enables once a real title is typed",
+      "testFile": "apps/web/src/components/todos/TodoForm.test.jsx",
+      "ancestors": [
+        "TodoForm validation"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoForm.test.jsx::TodoForm validation::does not submit when the title is blank (Enter key)": {
+      "id": "TC-085",
+      "version": "1.0",
+      "hash": "41b6a5264be5",
+      "title": "does not submit when the title is blank (Enter key)",
+      "testFile": "apps/web/src/components/todos/TodoForm.test.jsx",
+      "ancestors": [
+        "TodoForm validation"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoForm.test.jsx::TodoForm validation::submits title and description, then clears the fields": {
+      "id": "TC-086",
+      "version": "1.0",
+      "hash": "85812812534f",
+      "title": "submits title and description, then clears the fields",
+      "testFile": "apps/web/src/components/todos/TodoForm.test.jsx",
+      "ancestors": [
+        "TodoForm validation"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoForm.test.jsx::TodoForm validation::enforces max lengths on the inputs (200 / 500)": {
+      "id": "TC-087",
+      "version": "1.0",
+      "hash": "57a66a31e49c",
+      "title": "enforces max lengths on the inputs (200 / 500)",
+      "testFile": "apps/web/src/components/todos/TodoForm.test.jsx",
+      "ancestors": [
+        "TodoForm validation"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoForm.test.jsx::TodoForm validation::disables the button while a request is loading": {
+      "id": "TC-088",
+      "version": "1.0",
+      "hash": "52c8cb866745",
+      "title": "disables the button while a request is loading",
+      "testFile": "apps/web/src/components/todos/TodoForm.test.jsx",
+      "ancestors": [
+        "TodoForm validation"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoItem.test.jsx::TodoItem::shows title and description": {
+      "id": "TC-089",
+      "version": "1.0",
+      "hash": "fc6df2d3441d",
+      "title": "shows title and description",
+      "testFile": "apps/web/src/components/todos/TodoItem.test.jsx",
+      "ancestors": [
+        "TodoItem"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoItem.test.jsx::TodoItem::strikes through a completed todo": {
+      "id": "TC-090",
+      "version": "1.0",
+      "hash": "c3529d4e56f6",
+      "title": "strikes through a completed todo",
+      "testFile": "apps/web/src/components/todos/TodoItem.test.jsx",
+      "ancestors": [
+        "TodoItem"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoItem.test.jsx::TodoItem::toggle and delete call the handlers with the id": {
+      "id": "TC-091",
+      "version": "1.0",
+      "hash": "9c03c119ef19",
+      "title": "toggle and delete call the handlers with the id",
+      "testFile": "apps/web/src/components/todos/TodoItem.test.jsx",
+      "ancestors": [
+        "TodoItem"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoItem.test.jsx::TodoItem::edit: an empty title is NOT saved and the editor stays open": {
+      "id": "TC-092",
+      "version": "1.0",
+      "hash": "ae85b3175769",
+      "title": "edit: an empty title is NOT saved and the editor stays open",
+      "testFile": "apps/web/src/components/todos/TodoItem.test.jsx",
+      "ancestors": [
+        "TodoItem"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoItem.test.jsx::TodoItem::edit: a valid change is saved": {
+      "id": "TC-093",
+      "version": "1.0",
+      "hash": "c74af2f3ec4c",
+      "title": "edit: a valid change is saved",
+      "testFile": "apps/web/src/components/todos/TodoItem.test.jsx",
+      "ancestors": [
+        "TodoItem"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/components/todos/TodoItem.test.jsx::TodoItem::edit: cancel discards the editor without saving": {
+      "id": "TC-094",
+      "version": "1.0",
+      "hash": "27e4e322aa6c",
+      "title": "edit: cancel discards the editor without saving",
+      "testFile": "apps/web/src/components/todos/TodoItem.test.jsx",
+      "ancestors": [
+        "TodoItem"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/pages/TodoPage.test.jsx::TodoPage::shows the completed count, e.g. \"2 of 3 completed\"": {
+      "id": "TC-095",
+      "version": "1.0",
+      "hash": "1f2c640c9ee1",
+      "title": "shows the completed count, e.g. \"2 of 3 completed\"",
+      "testFile": "apps/web/src/pages/TodoPage.test.jsx",
+      "ancestors": [
+        "TodoPage"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/pages/TodoPage.test.jsx::TodoPage::shows \"0 of 0 completed\" for an empty list": {
+      "id": "TC-096",
+      "version": "1.0",
+      "hash": "f6a74943bb3f",
+      "title": "shows \"0 of 0 completed\" for an empty list",
+      "testFile": "apps/web/src/pages/TodoPage.test.jsx",
+      "ancestors": [
+        "TodoPage"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/pages/TodoPage.test.jsx::TodoPage::renders every todo": {
+      "id": "TC-097",
+      "version": "1.0",
+      "hash": "e9f7048573c9",
+      "title": "renders every todo",
+      "testFile": "apps/web/src/pages/TodoPage.test.jsx",
+      "ancestors": [
+        "TodoPage"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/pages/TodoPage.test.jsx::TodoPage::shows the loading state": {
+      "id": "TC-098",
+      "version": "1.0",
+      "hash": "e1a78a46eab5",
+      "title": "shows the loading state",
+      "testFile": "apps/web/src/pages/TodoPage.test.jsx",
+      "ancestors": [
+        "TodoPage"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    },
+    "apps/web/src/pages/TodoPage.test.jsx::TodoPage::shows the error message when loading fails": {
+      "id": "TC-099",
+      "version": "1.0",
+      "hash": "866e832773ea",
+      "title": "shows the error message when loading fails",
+      "testFile": "apps/web/src/pages/TodoPage.test.jsx",
+      "ancestors": [
+        "TodoPage"
+      ],
+      "status": "active",
+      "createdAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "history": [
+        {
+          "version": "1.0",
+          "date": "2026-11-30",
+          "commit": "70df6a2",
+          "change": "Created"
+        }
+      ]
+    }
+  }
+}

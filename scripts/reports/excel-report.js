@@ -30,6 +30,12 @@ function testType(label) {
   return area && kind ? `${area} - ${kind}` : label;
 }
 
+function versionText(c) {
+  if (c.versionState === 'new') return 'NEW (not versioned)';
+  if (c.versionState === 'unknown') return '-';
+  return `v${c.version}` + (c.versionState === 'modified' ? ' (changed, not versioned)' : '');
+}
+
 function styleHeader(row, color = C.navy) {
   row.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: C.white }, name: 'Calibri', size: 11 };
@@ -159,6 +165,7 @@ async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execu
   const tc = wb.addWorksheet('Test Cases', { views: [{ state: 'frozen', ySplit: 1 }] });
   tc.columns = [
     { header: 'TC ID', key: 'id', width: 10 },
+    { header: 'Version', key: 'version', width: 14 },
     { header: 'Test type', key: 'type', width: 26 },
     { header: 'Source file (code under test)', key: 'source', width: 46 },
     { header: 'Function / feature', key: 'fn', width: 30 },
@@ -174,8 +181,10 @@ async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execu
   groups.forEach((g) => {
     g.results.forEach((t) => {
       n += 1;
+      const c = summary.cases[n - 1];
       const row = tc.addRow({
-        id: `TC-${String(n).padStart(3, '0')}`,
+        id: c.id,
+        version: versionText(c),
         type: testType(g.label),
         source: t.source,
         fn: t.fn,
@@ -186,22 +195,27 @@ async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execu
         message: t.status === 'failed' ? String(t.message).slice(0, 2000) : '',
       });
       statusCell(row.getCell('status'), t.status);
+      if (c.versionState !== 'current') {
+        row.getCell('version').fill = fill(C.skipBg);
+        row.getCell('version').font = { bold: true, color: { argb: C.skipFg } };
+      }
       row.getCell('time').numFmt = '0.000';
       row.eachCell((c) => {
         c.border = border;
         if (!c.alignment) c.alignment = { vertical: 'top', wrapText: true };
       });
-      ['id', 'time'].forEach((k) => (row.getCell(k).alignment = { horizontal: 'center', vertical: 'top' }));
+      ['id', 'version', 'time'].forEach((k) => (row.getCell(k).alignment = { horizontal: 'center', vertical: 'top' }));
       row.getCell('status').alignment = { horizontal: 'center', vertical: 'top' };
       if (t.status === 'failed') row.getCell('message').font = { color: { argb: C.failFg } };
     });
   });
-  tc.autoFilter = { from: 'A1', to: `I${Math.max(1, n + 1)}` };
+  tc.autoFilter = { from: 'A1', to: `J${Math.max(1, n + 1)}` };
 
   // -------------------------------------------------------------- Sheet 4: Failed Tests
   const fl = wb.addWorksheet('Failed Tests', { views: [{ state: 'frozen', ySplit: 1 }] });
   fl.columns = [
     { header: 'TC ID', key: 'id', width: 10 },
+    { header: 'Version', key: 'version', width: 14 },
     { header: 'Test type', key: 'type', width: 26 },
     { header: 'Source file', key: 'source', width: 46 },
     { header: 'Function / feature', key: 'fn', width: 30 },
@@ -216,7 +230,7 @@ async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execu
       k += 1;
       if (t.status !== 'failed') return;
       failedRows += 1;
-      const row = fl.addRow({ id: `TC-${String(k).padStart(3, '0')}`, type: testType(g.label), source: t.source, fn: t.fn, name: t.name, message: String(t.message).slice(0, 4000) });
+      const row = fl.addRow({ id: summary.cases[k - 1].id, version: versionText(summary.cases[k - 1]), type: testType(g.label), source: t.source, fn: t.fn, name: t.name, message: String(t.message).slice(0, 4000) });
       row.eachCell((c) => {
         c.border = border;
         c.alignment = { vertical: 'top', wrapText: true };
@@ -225,9 +239,53 @@ async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execu
     })
   );
   if (!failedRows) {
-    const row = fl.addRow({ id: '', type: '', source: '', fn: '', name: 'No failed tests', message: 'All executed test cases passed.' });
+    const row = fl.addRow({ id: '', version: '', type: '', source: '', fn: '', name: 'No failed tests', message: 'All executed test cases passed.' });
     row.getCell('name').font = { bold: true, color: { argb: C.passFg } };
     row.getCell('name').fill = fill(C.passBg);
+  }
+
+  // -------------------------------------------------------------- Sheet 5: Version History (every version of every test case)
+  const vh = wb.addWorksheet('Version History', { views: [{ state: 'frozen', ySplit: 1 }] });
+  vh.columns = [
+    { header: 'TC ID', key: 'id', width: 10 },
+    { header: 'Version', key: 'version', width: 10 },
+    { header: 'Date', key: 'date', width: 13 },
+    { header: 'Commit', key: 'commit', width: 12 },
+    { header: 'What changed', key: 'change', width: 46 },
+    { header: 'Function / feature', key: 'fn', width: 30 },
+    { header: 'Test case', key: 'name', width: 56 },
+    { header: 'Source file', key: 'source', width: 40 },
+    { header: 'Test file', key: 'testFile', width: 40 },
+    { header: 'State', key: 'state', width: 14 },
+  ];
+  styleHeader(vh.getRow(1), C.teal);
+  const history = (summary.versionHistory || []).slice().sort((a, b) => a.id.localeCompare(b.id) || String(a.version).localeCompare(String(b.version), undefined, { numeric: true }));
+  history.forEach((h) => {
+    const row = vh.addRow({ ...h, state: h.status === 'retired' ? 'RETIRED' : h.current ? 'CURRENT' : 'older version' });
+    row.eachCell((c) => {
+      c.border = border;
+      c.alignment = { vertical: 'top', wrapText: true };
+    });
+    ['id', 'version', 'date', 'commit', 'state'].forEach((k) => (row.getCell(k).alignment = { horizontal: 'center', vertical: 'top' }));
+    if (h.current && h.status !== 'retired') row.getCell('state').fill = fill(C.passBg);
+    if (h.status === 'retired') row.getCell('state').fill = fill(C.failBg);
+  });
+  vh.autoFilter = { from: 'A1', to: `J${Math.max(1, history.length + 1)}` };
+
+  // -------------------------------------------------------------- Summary sheet: version status line
+  const v = summary.versions;
+  if (v) {
+    const vr = ws.lastRow.number + 2;
+    ws.getCell(`A${vr}`).value = 'Test case versions';
+    ws.getCell(`A${vr}`).font = { bold: true, size: 12, color: { argb: C.teal } };
+    ws.mergeCells(`B${vr + 1}:G${vr + 1}`);
+    ws.getCell(`A${vr + 1}`).value = v.upToDate ? 'Status' : 'Needs attention';
+    ws.getCell(`A${vr + 1}`).font = { bold: true };
+    ws.getCell(`B${vr + 1}`).value = v.upToDate
+      ? `All ${v.registered} test cases are versioned and up to date.`
+      : `${v.new} new, ${v.modified} changed and ${v.retired} removed test case(s) are not in the registry yet. Run "npm run testcases:update" and commit test-case-registry.json.`;
+    ws.getCell(`B${vr + 1}`).fill = fill(v.upToDate ? C.passBg : C.skipBg);
+    ws.getCell(`B${vr + 1}`).font = { bold: true, color: { argb: v.upToDate ? C.passFg : C.skipFg } };
   }
 
   await wb.xlsx.writeFile(file);

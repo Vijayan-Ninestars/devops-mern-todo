@@ -23,6 +23,10 @@ on:
         description: Send an email when a stage succeeds (failures are always sent)
         type: boolean
         default: true
+      enforce_test_versions:
+        description: Fail CI when a test case changed but its version was not raised (npm run testcases:update)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -317,6 +321,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check test case versions
+        # Prints which test cases are new or changed without a version bump. Only a warning unless
+        # enforce_test_versions is true (then it fails CI, and CD does not start).
+        run: node scripts/testcases/update-registry.js --check ${{ inputs.enforce_test_versions && '--strict' || '' }}
       - name: Download JUnit results from the test stages
         uses: actions/download-artifact@v4
         continue-on-error: true   # a stage that failed early may not have produced any

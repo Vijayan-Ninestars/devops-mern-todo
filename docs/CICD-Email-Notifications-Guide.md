@@ -534,3 +534,62 @@ and the failed case with its expected and received values.
 
 jest-junit is configured by these settings (already in the workflows):
 `JEST_JUNIT_CLASSNAME={classname}`, `JEST_JUNIT_TITLE={title}`, `JEST_JUNIT_ANCESTOR_SEPARATOR=" > "`, `JEST_JUNIT_ADD_FILE_ATTRIBUTE=true`.
+
+## 17. Test case versions (new change = new version)
+
+Every test case has a **permanent ID** (`TC-001`) and a **version** (`1.0`). When you change a test case, its version goes up
+(`1.0` > `1.1` > `1.2`, or `2.0` for a big change) and the change is recorded. The versions are shown in the Excel report, the HTML
+report and the emails.
+
+### How it works
+
+* `test-case-registry.json` (in the repo root, committed to git) stores, for every test case: ID, version, a **fingerprint** of the test's
+  code, dates, and the history of every version (date, commit, what changed).
+* `scripts/testcases/scan.js` reads all test files and fingerprints each test. Comments and spacing are ignored; a real code change
+  changes the fingerprint.
+* `scripts/testcases/update-registry.js` compares the code with the registry:
+
+| Situation | What the command does |
+|---|---|
+| a new test case | gets the next free ID and version `1.0` |
+| the code of a test changed | version `1.0` > `1.1` (minor), history entry added |
+| `--major` is given | version `1.4` > `2.0` (major) |
+| a test was deleted | marked `retired` (its ID is never reused), history kept |
+| a test was only re-formatted or commented | nothing changes |
+
+### Daily workflow
+
+```bash
+# 1. change or add tests, run them as usual
+npm test --prefix apps/api
+
+# 2. raise the versions of what you changed (from the repo root)
+npm run testcases:update -- --note "now also checks the 404 message"      # minor bump (1.0 -> 1.1)
+npm run testcases:update -- --major --note "behaviour of list() changed"  # major bump (1.4 -> 2.0)
+
+# 3. commit the registry together with the tests
+git add test-case-registry.json apps/api/tests
+git commit -m "tests: update list() test (v1.1)"
+```
+
+Other commands: `npm run testcases:check` (show what is out of date, changes nothing), `npm run testcases:list` (every ID with its version),
+`npm run testcases:selftest` (tests of the scanner itself).
+
+### What you see in the reports
+
+| Where | Version information |
+|---|---|
+| Excel **Test Cases** | column **Version** (`v1.1`); amber for `NEW (not versioned)` or `v1.0 (changed, not versioned)` |
+| Excel **Version History** | one row per version of every test case: TC ID, version, date, commit, **what changed**, function, test case, state (CURRENT / older version / RETIRED) |
+| Excel **Summary** | "All 99 test cases are versioned and up to date", or what needs updating |
+| Email test case table | a `v1.1` label next to the TC ID; `v1.0*` and an amber note when a test changed but the version was not raised |
+| HTML report | Version column in the test case lists |
+
+### Making it a rule
+
+By default CI only **warns** ("Test case versions are out of date") so nobody is blocked. To make it a rule, set
+`enforce_test_versions: true` in the `with:` block of the `ci` job in `staging.yml` / `production.yml`. CI then fails
+(and CD does not start) when a test case changed without `npm run testcases:update`. In GitLab, add `--strict` and remove `|| true`
+in the `test-report` job.
+
+The registry in git is the single source of truth: because it is committed, the history of every test case version is also in `git log`.

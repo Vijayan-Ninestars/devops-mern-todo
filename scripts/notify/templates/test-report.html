@@ -1,6 +1,7 @@
 <p style="margin:0 0 12px;">Test execution finished for <strong>{{BRANCH}}</strong> (commit <code>{{COMMIT}}</code>, build <strong>{{BUILD_VERSION}}</strong>) in the <strong>{{ENVIRONMENT}}</strong> pipeline.</p>
 {{#MESSAGE}}<p style="margin:0 0 12px;padding:10px 12px;background:{{STATUS_SOFT}};border-left:4px solid {{STATUS_COLOR}};border-radius:4px;">{{MESSAGE}}</p>{{/MESSAGE}}
 {{{TEST_SUMMARY_HTML}}}
+{{{VERSION_NOTE_HTML}}}
 {{#FUNCTIONS_HTML}}<h3 style="margin:18px 0 8px;font-size:14px;color:#0f172a;">Result by function</h3>{{{FUNCTIONS_HTML}}}{{/FUNCTIONS_HTML}}
 {{#TEST_CASES_HTML}}<h3 style="margin:18px 0 8px;font-size:14px;color:#0f172a;">Test cases</h3>{{{TEST_CASES_HTML}}}{{/TEST_CASES_HTML}}
 {{#FAILED_TESTS_HTML}}<h3 style="margin:18px 0 8px;font-size:14px;color:#7f1d1d;">Failed test cases</h3>{{{FAILED_TESTS_HTML}}}{{/FAILED_TESTS_HTML}}
