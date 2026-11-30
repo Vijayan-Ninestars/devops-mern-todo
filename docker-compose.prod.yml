@@ -20,9 +20,10 @@ services:
     # No published ports: reachable only from the app container.
 
   app:
-    # CD pulls this image from GHCR; on a server with the repo cloned, `--build` builds it locally.
+    # CD pulls this image from the registry. IMAGE_REPO (e.g. ghcr.io/owner/todo-app or a GitLab registry path)
+    # and IMAGE_TAG are written into .env by the deploy script. `--build` builds it locally instead.
     build: .
-    image: ghcr.io/${GHCR_OWNER:-local}/todo-app:${IMAGE_TAG:-latest}
+    image: ${IMAGE_REPO:-ghcr.io/local/todo-app}:${IMAGE_TAG:-latest}
     restart: always
     env_file: .env
     environment:

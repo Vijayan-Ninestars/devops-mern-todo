@@ -1,0 +1,34 @@
+# Staging pipeline: runs on every push to the `staging` branch (or manually from the Actions tab).
+# CI (tests + emails) must pass before CD (build image, deploy to the staging server) starts.
+name: Staging
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+# A newer push to staging cancels the older staging run (staging is allowed to skip versions).
+concurrency:
+  group: staging
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/_ci.yml
+    with:
+      environment: staging
+    secrets: inherit
+
+  cd:
+    name: CD
+    needs: ci        # skipped automatically when CI fails
+    uses: ./.github/workflows/_cd.yml
+    with:
+      environment: staging
+      deploy_dir: /opt/todo-staging
+    secrets: inherit

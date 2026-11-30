@@ -1,0 +1,6 @@
+<p style="margin:0 0 12px;">Test execution finished for <strong>{{BRANCH}}</strong> (commit <code>{{COMMIT}}</code>, build <strong>{{BUILD_VERSION}}</strong>) in the <strong>{{ENVIRONMENT}}</strong> pipeline.</p>
+{{#MESSAGE}}<p style="margin:0 0 12px;padding:10px 12px;background:{{STATUS_SOFT}};border-left:4px solid {{STATUS_COLOR}};border-radius:4px;">{{MESSAGE}}</p>{{/MESSAGE}}
+{{{TEST_SUMMARY_HTML}}}
+{{#FAILED_TESTS_HTML}}<h3 style="margin:18px 0 8px;font-size:14px;color:#7f1d1d;">Failed test cases</h3>{{{FAILED_TESTS_HTML}}}{{/FAILED_TESTS_HTML}}
+{{^TEST_SUMMARY_HTML}}<p style="margin:0 0 12px;padding:10px 12px;background:#fffbeb;border-left:4px solid #b45309;border-radius:4px;color:#92400e;">No test results were found (an earlier stage probably failed before tests could run).</p>{{/TEST_SUMMARY_HTML}}
+<p style="margin:16px 0 8px;color:#475569;">The full HTML report is attached to this email (open it in any browser). It also contains every passed test and the failure details. A JUnit XML copy is stored with the pipeline artifacts.</p>

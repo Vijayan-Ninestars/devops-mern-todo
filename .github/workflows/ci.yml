@@ -1,10 +1,10 @@
 name: CI
 
+# Pull-request checks only (fast feedback, no emails, no deploy).
+# Pushes to staging/main are handled by staging.yml / production.yml, which run the full CI + CD with emails.
 on:
-  push:
-    branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, staging]
 
 concurrency:
   group: ci-${{ github.ref }}

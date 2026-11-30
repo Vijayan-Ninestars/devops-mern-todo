@@ -1,0 +1,8 @@
+<p style="margin:0 0 12px;"><strong>{{PROJECT_NAME}}</strong> is now live in <strong>{{ENVIRONMENT}}</strong>. The post-deploy health check passed.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:13px;margin:0 0 12px;">
+  {{#IMAGE}}<tr><td style="padding:3px 14px 3px 0;color:#64748b;">Deployed image</td><td><code>{{IMAGE}}</code></td></tr>{{/IMAGE}}
+  {{#PREVIOUS_VERSION}}<tr><td style="padding:3px 14px 3px 0;color:#64748b;">Previous version</td><td><code>{{PREVIOUS_VERSION}}</code> (kept for rollback)</td></tr>{{/PREVIOUS_VERSION}}
+  <tr><td style="padding:3px 14px 3px 0;color:#64748b;">Deployed at</td><td>{{TIMESTAMP}}</td></tr>
+</table>
+{{#MESSAGE}}<p style="margin:0 0 12px;padding:10px 12px;background:{{STATUS_SOFT}};border-left:4px solid {{STATUS_COLOR}};border-radius:4px;">{{MESSAGE}}</p>{{/MESSAGE}}
+<p style="margin:0 0 12px;color:#475569;">Open the application and run a quick smoke test.</p>

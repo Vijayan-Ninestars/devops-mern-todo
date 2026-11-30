@@ -1,0 +1,10 @@
+<p style="margin:0 0 12px;">A CI run has started for <strong>{{PROJECT_NAME}}</strong> on branch <strong>{{BRANCH}}</strong>, pushed by <strong>{{DEVELOPER}}</strong>.</p>
+<p style="margin:0 0 8px;">The pipeline will run these checks. You get one email when each stage finishes, and a full test report at the end:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:13px;margin:0 0 12px;">
+  <tr><td style="padding:3px 10px 3px 0;color:#1d4ed8;font-weight:700;">1</td><td>Install dependencies</td></tr>
+  <tr><td style="padding:3px 10px 3px 0;color:#1d4ed8;font-weight:700;">2</td><td>Build the application</td></tr>
+  <tr><td style="padding:3px 10px 3px 0;color:#1d4ed8;font-weight:700;">3</td><td>Unit tests and integration tests</td></tr>
+  <tr><td style="padding:3px 10px 3px 0;color:#1d4ed8;font-weight:700;">4</td><td>Code quality analysis (SonarQube)</td></tr>
+  <tr><td style="padding:3px 10px 3px 0;color:#1d4ed8;font-weight:700;">5</td><td>Test execution report</td></tr>
+</table>
+{{#MESSAGE}}<p style="margin:0 0 12px;padding:10px 12px;background:#eff6ff;border-radius:6px;color:#1e3a8a;">{{MESSAGE}}</p>{{/MESSAGE}}
