@@ -465,9 +465,13 @@ Attached to every "Test execution report" email, together with the HTML report. 
 | **Test Cases** | **one row per test case**: `TC ID`, test type (for example "Backend (API) - Unit"), module / test group, the test case name, **Status** (green PASSED, red FAILED, amber SKIPPED), duration in seconds and the failure details. The header row is frozen and every column has a filter, so you can filter by `FAILED` or by test type |
 | **Failed Tests** | only the failed test cases with the full error message and stack, or "No failed tests" when everything passed |
 
+**The email body also lists the test cases** (a table with TC ID, type, test case, status and time; failed first; at most 60 rows, the Excel file has all of them).
+
 Test case names come from the test files, so write clear test titles: `test('POST creates a todo', ...)` inside `describe('/api/todos', ...)`
 appears as module `/api/todos` and test case `POST creates a todo`. Test types are recognised from the JUnit file names
 (`api-unit.xml`, `web-unit.xml`, `api-integration.xml`).
+
+jest-junit is configured with `JEST_JUNIT_CLASSNAME='{classname}'` (the describe block) and `JEST_JUNIT_TITLE='{title}'` (the test name), set in the workflow.
 
 To build it locally: `cd scripts/reports && npm ci`, run the tests with JUnit output (section 12), then
 `node scripts/reports/generate-test-report.js --input reports --output reports/test-report`.

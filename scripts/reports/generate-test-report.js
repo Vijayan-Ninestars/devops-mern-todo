@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { XMLParser } = require('fast-xml-parser');   // installed by: npm ci --prefix scripts/reports
-const { writeExcel } = require('./excel-report');
+const { writeExcel, testType } = require('./excel-report');
 
 function arg(name, def) {
   const i = process.argv.indexOf(`--${name}`);
@@ -111,6 +111,19 @@ async function main() {
     })),
     failures: all.filter((r) => r.status === 'failed').map((r) => ({ suite: r.suite, name: `${r.group ? r.group + ' > ' : ''}${r.name}`.slice(0, 300), message: r.message })),
   };
+
+  // Every test case, numbered exactly like the Excel sheet (TC-001, TC-002, ...). Used by the email body.
+  let seq = 0;
+  summary.cases = groups.flatMap((g) =>
+    g.results.map((r) => ({
+      id: `TC-${String(++seq).padStart(3, '0')}`,
+      type: testType(g.label),
+      group: r.group,
+      name: r.name,
+      status: r.status,
+      time: r.time,
+    }))
+  );
 
   const env = process.env;
   const meta = {

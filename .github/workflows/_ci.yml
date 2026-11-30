@@ -139,8 +139,8 @@ jobs:
         env:
           JEST_JUNIT_OUTPUT_DIR: ${{ github.workspace }}/reports/unit   # jest-junit writes the JUnit XML here
           JEST_JUNIT_OUTPUT_NAME: api-unit.xml
-          JEST_JUNIT_CLASSNAME: '{suitename}'
-          JEST_JUNIT_NAME: '{title}'
+          JEST_JUNIT_CLASSNAME: '{classname}'
+          JEST_JUNIT_TITLE: '{title}'
         run: |
           npm ci --no-audit --no-fund
           npm run test:unit -- --ci --coverage --coverageReporters=lcov --coverageReporters=text-summary \
@@ -217,8 +217,8 @@ jobs:
         env:
           JEST_JUNIT_OUTPUT_DIR: ${{ github.workspace }}/reports/integration
           JEST_JUNIT_OUTPUT_NAME: api-integration.xml
-          JEST_JUNIT_CLASSNAME: '{suitename}'
-          JEST_JUNIT_NAME: '{title}'
+          JEST_JUNIT_CLASSNAME: '{classname}'
+          JEST_JUNIT_TITLE: '{title}'
         run: |
           npm ci --no-audit --no-fund
           npm run test:integration -- --ci --reporters=default --reporters=jest-junit 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/integration.log"

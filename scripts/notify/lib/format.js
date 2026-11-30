@@ -91,6 +91,44 @@ function testSummaryHtml(summary) {
   );
 }
 
+/** Table of test cases for the email body: failed first, then skipped, then passed (max `limit` rows). */
+function testCasesHtml(summary, limit = 60) {
+  const cases = (summary && summary.cases) || [];
+  if (!cases.length) return '';
+  const rank = { failed: 0, skipped: 1, passed: 2 };
+  const sorted = cases
+    .map((c, i) => ({ ...c, i }))
+    .sort((a, b) => rank[a.status] - rank[b.status] || a.i - b.i);
+  const shown = sorted.slice(0, limit);
+  const badge = (s) => {
+    const m = { passed: ['#dcfce7', '#166534', 'PASSED'], failed: ['#fee2e2', '#991b1b', 'FAILED'], skipped: ['#fef3c7', '#92400e', 'SKIPPED'] }[s] || ['#e2e8f0', '#334155', s];
+    return `<span style="display:inline-block;min-width:58px;text-align:center;padding:2px 6px;border-radius:10px;background:${m[0]};color:${m[1]};font:700 10px Arial,sans-serif;">${m[2]}</span>`;
+  };
+  const td = 'padding:6px 8px;border-top:1px solid #e2e8f0;vertical-align:top;';
+  const rows = shown
+    .map(
+      (c) =>
+        `<tr><td style="${td}font-family:Consolas,Menlo,monospace;color:#64748b;white-space:nowrap;">${escapeHtml(c.id)}</td>` +
+        `<td style="${td}color:#64748b;">${escapeHtml(c.type)}</td>` +
+        `<td style="${td}">${c.group ? `<span style="color:#64748b;">${escapeHtml(c.group)} &rsaquo;</span> ` : ''}${escapeHtml(c.name)}</td>` +
+        `<td style="${td}" align="center">${badge(c.status)}</td>` +
+        `<td style="${td}" align="right">${Number(c.time).toFixed(2)}s</td></tr>`
+    )
+    .join('');
+  const more =
+    cases.length > shown.length
+      ? `<p style="margin:8px 0 0;font:12px Arial,sans-serif;color:#64748b;">Showing ${shown.length} of ${cases.length} test cases (failed first). The attached Excel file lists all of them.</p>`
+      : '';
+  return (
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:12px Arial,sans-serif;border:1px solid #e2e8f0;">` +
+    `<tr style="background:#f1f5f9;color:#475569;font-size:11px;text-transform:uppercase;"><th align="left" style="padding:6px 8px;">TC ID</th><th align="left" style="padding:6px 8px;">Type</th>` +
+    `<th align="left" style="padding:6px 8px;">Test case</th><th style="padding:6px 8px;">Status</th><th align="right" style="padding:6px 8px;">Time</th></tr>` +
+    rows +
+    `</table>` +
+    more
+  );
+}
+
 /** Failed test details (max 15 shown, messages truncated and masked). */
 function failedTestsHtml(summary, mask) {
   const failures = (summary && summary.failures) || [];
@@ -111,4 +149,4 @@ function failedTestsHtml(summary, mask) {
   return items + more;
 }
 
-module.exports = { buildMasker, stripAnsi, humanDuration, logTailHtml, testSummaryHtml, failedTestsHtml };
+module.exports = { buildMasker, stripAnsi, humanDuration, logTailHtml, testSummaryHtml, testCasesHtml, failedTestsHtml };

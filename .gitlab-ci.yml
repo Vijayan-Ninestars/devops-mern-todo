@@ -127,8 +127,8 @@ unit-tests:
     NOTIFY_MESSAGE: "All API and web unit tests passed. The full report follows at the end of the pipeline."
     JEST_JUNIT_OUTPUT_DIR: $CI_PROJECT_DIR/reports/unit
     JEST_JUNIT_OUTPUT_NAME: api-unit.xml
-    JEST_JUNIT_CLASSNAME: "{suitename}"
-    JEST_JUNIT_NAME: "{title}"
+    JEST_JUNIT_CLASSNAME: "{classname}"
+    JEST_JUNIT_TITLE: "{title}"
   script:
     - mkdir -p logs reports/unit
     - |
@@ -170,8 +170,8 @@ integration-tests:
     PGDATABASE: todo_db
     JEST_JUNIT_OUTPUT_DIR: $CI_PROJECT_DIR/reports/integration
     JEST_JUNIT_OUTPUT_NAME: api-integration.xml
-    JEST_JUNIT_CLASSNAME: "{suitename}"
-    JEST_JUNIT_NAME: "{title}"
+    JEST_JUNIT_CLASSNAME: "{classname}"
+    JEST_JUNIT_TITLE: "{title}"
   script:
     - mkdir -p logs reports/integration
     - |
