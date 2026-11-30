@@ -42,8 +42,8 @@ env:
   MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
   MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
   MAIL_FROM: ${{ secrets.MAIL_FROM }}
-  MAIL_TO: ${{ inputs.environment == 'production' && secrets.PRODUCTION_MAIL_TO || secrets.STAGING_MAIL_TO }}
-  MAIL_CC: ${{ inputs.environment == 'production' && secrets.PRODUCTION_MAIL_CC || secrets.STAGING_MAIL_CC }}
+  MAIL_TO: ${{ inputs.environment == 'production' && (secrets.PRODUCTION_MAIL_TO || secrets.MAIL_TO) || (secrets.STAGING_MAIL_TO || secrets.MAIL_TO) }}
+  MAIL_CC: ${{ inputs.environment == 'production' && (secrets.PRODUCTION_MAIL_CC || secrets.MAIL_CC) || (secrets.STAGING_MAIL_CC || secrets.MAIL_CC) }}
 
 jobs:
   # ---------------------------------------------------------------- 1. start + guard
