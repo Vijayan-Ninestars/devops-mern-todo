@@ -21,7 +21,7 @@ async function update(id, data) {
 }
 
 async function toggle(id) {
-	await getById(id);
+	// DEMO BUG: the existence check was removed, so a missing todo is never reported as 404
 	return repository.toggle(id);
 }
 

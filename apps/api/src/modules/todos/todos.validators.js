@@ -10,7 +10,7 @@ const optionalText = (max) =>
 		.transform((v) => v || null);
 
 const details = {
-	title: z.string().trim().min(1, 'Title is required').max(200),
+	title: z.string().trim().max(200), // DEMO BUG: min(1) removed, empty titles are accepted
 	description: optionalText(500),
 };
 

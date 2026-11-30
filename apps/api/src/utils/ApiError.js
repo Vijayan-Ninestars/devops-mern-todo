@@ -9,7 +9,7 @@ class ApiError extends Error {
 		return new ApiError(400, message, details);
 	}
 
-	static notFound(message = 'Resource not found') {
+	static notFound(message = 'Not found') { // DEMO BUG: default message changed
 		return new ApiError(404, message);
 	}
 }
