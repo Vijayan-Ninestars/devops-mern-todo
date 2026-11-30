@@ -131,6 +131,8 @@ unit-tests:
     JEST_JUNIT_OUTPUT_NAME: api-unit.xml
     JEST_JUNIT_CLASSNAME: "{classname}"
     JEST_JUNIT_TITLE: "{title}"
+    JEST_JUNIT_ANCESTOR_SEPARATOR: " > "
+    JEST_JUNIT_ADD_FILE_ATTRIBUTE: "true"
   script:
     - mkdir -p logs reports/unit
     - |
@@ -181,6 +183,8 @@ integration-tests:
     JEST_JUNIT_OUTPUT_NAME: api-integration.xml
     JEST_JUNIT_CLASSNAME: "{classname}"
     JEST_JUNIT_TITLE: "{title}"
+    JEST_JUNIT_ANCESTOR_SEPARATOR: " > "
+    JEST_JUNIT_ADD_FILE_ATTRIBUTE: "true"
   script:
     - mkdir -p logs reports/integration
     - |

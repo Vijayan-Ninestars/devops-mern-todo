@@ -2,9 +2,10 @@
 /**
  * Writes the Excel test report (test-report.xlsx):
  *   Sheet 1  "Summary"      overall result, build information, totals, results per test type
- *   Sheet 2  "Test Cases"   ONE ROW PER TEST CASE: id, type, module, test case, status, time, failure details
+ *   Sheet 2  "By Function"  one row per function (source file + function) with passed / failed counts and a result
+ *   Sheet 3  "Test Cases"   ONE ROW PER TEST CASE: id, type, module, test case, status, time, failure details
  *                           (filter buttons on every column, header row frozen, status colour-coded)
- *   Sheet 3  "Failed Tests" only the failed test cases with their error text (or "No failed tests")
+ *   Sheet 4  "Failed Tests" only the failed test cases with their error text (or "No failed tests")
  */
 const ExcelJS = require('exceljs');
 
@@ -130,13 +131,39 @@ async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execu
     if (s.failed) row.getCell(5).fill = fill(C.failBg);
   });
 
-  // -------------------------------------------------------------- Sheet 2: Test Cases (one row per test)
+  // -------------------------------------------------------------- Sheet 2: By Function
+  const bf = wb.addWorksheet('By Function', { views: [{ state: 'frozen', ySplit: 1 }] });
+  bf.columns = [
+    { header: 'Test type', key: 'type', width: 26 },
+    { header: 'Source file (code under test)', key: 'source', width: 52 },
+    { header: 'Function / feature', key: 'fn', width: 36 },
+    { header: 'Test cases', key: 'total', width: 12 },
+    { header: 'Passed', key: 'passed', width: 10 },
+    { header: 'Failed', key: 'failed', width: 10 },
+    { header: 'Skipped', key: 'skipped', width: 10 },
+    { header: 'Result', key: 'result', width: 12 },
+  ];
+  styleHeader(bf.getRow(1));
+  (summary.functions || []).forEach((f) => {
+    const row = bf.addRow(f);
+    row.eachCell((c) => {
+      c.border = border;
+      c.alignment = { vertical: 'top', wrapText: true };
+    });
+    ['total', 'passed', 'failed', 'skipped'].forEach((k) => (row.getCell(k).alignment = { horizontal: 'center', vertical: 'top' }));
+    statusCell(row.getCell('result'), f.result.toLowerCase());
+  });
+  bf.autoFilter = { from: 'A1', to: `H${Math.max(1, (summary.functions || []).length + 1)}` };
+
+  // -------------------------------------------------------------- Sheet 3: Test Cases (one row per test)
   const tc = wb.addWorksheet('Test Cases', { views: [{ state: 'frozen', ySplit: 1 }] });
   tc.columns = [
     { header: 'TC ID', key: 'id', width: 10 },
     { header: 'Test type', key: 'type', width: 26 },
-    { header: 'Module / test group', key: 'group', width: 38 },
+    { header: 'Source file (code under test)', key: 'source', width: 46 },
+    { header: 'Function / feature', key: 'fn', width: 30 },
     { header: 'Test case (what is checked)', key: 'name', width: 58 },
+    { header: 'Test file', key: 'testFile', width: 40 },
     { header: 'Status', key: 'status', width: 12 },
     { header: 'Duration (s)', key: 'time', width: 13 },
     { header: 'Failure details', key: 'message', width: 70 },
@@ -150,8 +177,10 @@ async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execu
       const row = tc.addRow({
         id: `TC-${String(n).padStart(3, '0')}`,
         type: testType(g.label),
-        group: t.group,
+        source: t.source,
+        fn: t.fn,
         name: t.name,
+        testFile: t.testFile,
         status: '',
         time: t.time,
         message: t.status === 'failed' ? String(t.message).slice(0, 2000) : '',
@@ -167,14 +196,16 @@ async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execu
       if (t.status === 'failed') row.getCell('message').font = { color: { argb: C.failFg } };
     });
   });
-  tc.autoFilter = { from: 'A1', to: `G${Math.max(1, n + 1)}` };
+  tc.autoFilter = { from: 'A1', to: `I${Math.max(1, n + 1)}` };
 
-  // -------------------------------------------------------------- Sheet 3: Failed Tests
+  // -------------------------------------------------------------- Sheet 4: Failed Tests
   const fl = wb.addWorksheet('Failed Tests', { views: [{ state: 'frozen', ySplit: 1 }] });
   fl.columns = [
     { header: 'TC ID', key: 'id', width: 10 },
     { header: 'Test type', key: 'type', width: 26 },
-    { header: 'Test case', key: 'name', width: 60 },
+    { header: 'Source file', key: 'source', width: 46 },
+    { header: 'Function / feature', key: 'fn', width: 30 },
+    { header: 'Test case', key: 'name', width: 56 },
     { header: 'Error message and stack', key: 'message', width: 100 },
   ];
   styleHeader(fl.getRow(1), 'FF991B1B');
@@ -185,7 +216,7 @@ async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execu
       k += 1;
       if (t.status !== 'failed') return;
       failedRows += 1;
-      const row = fl.addRow({ id: `TC-${String(k).padStart(3, '0')}`, type: testType(g.label), name: `${t.group ? t.group + ' > ' : ''}${t.name}`, message: String(t.message).slice(0, 4000) });
+      const row = fl.addRow({ id: `TC-${String(k).padStart(3, '0')}`, type: testType(g.label), source: t.source, fn: t.fn, name: t.name, message: String(t.message).slice(0, 4000) });
       row.eachCell((c) => {
         c.border = border;
         c.alignment = { vertical: 'top', wrapText: true };
@@ -194,7 +225,7 @@ async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execu
     })
   );
   if (!failedRows) {
-    const row = fl.addRow({ id: '', type: '', name: 'No failed tests', message: 'All executed test cases passed.' });
+    const row = fl.addRow({ id: '', type: '', source: '', fn: '', name: 'No failed tests', message: 'All executed test cases passed.' });
     row.getCell('name').font = { bold: true, color: { argb: C.passFg } };
     row.getCell('name').fill = fill(C.passBg);
   }

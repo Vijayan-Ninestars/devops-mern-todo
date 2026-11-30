@@ -141,6 +141,8 @@ jobs:
           JEST_JUNIT_OUTPUT_NAME: api-unit.xml
           JEST_JUNIT_CLASSNAME: '{classname}'
           JEST_JUNIT_TITLE: '{title}'
+          JEST_JUNIT_ANCESTOR_SEPARATOR: ' > '   # classname = "<source file> > <function>"
+          JEST_JUNIT_ADD_FILE_ATTRIBUTE: 'true'   # adds the test file path to every test case
         run: |
           npm ci --no-audit --no-fund
           npm run test:unit -- --ci --coverage --coverageReporters=lcov --coverageReporters=text-summary \
@@ -233,6 +235,8 @@ jobs:
           JEST_JUNIT_OUTPUT_NAME: api-integration.xml
           JEST_JUNIT_CLASSNAME: '{classname}'
           JEST_JUNIT_TITLE: '{title}'
+          JEST_JUNIT_ANCESTOR_SEPARATOR: ' > '   # classname = "<source file> > <function>"
+          JEST_JUNIT_ADD_FILE_ATTRIBUTE: 'true'   # adds the test file path to every test case
         run: |
           npm ci --no-audit --no-fund
           npm run test:integration -- --ci --reporters=default --reporters=jest-junit 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/integration.log"

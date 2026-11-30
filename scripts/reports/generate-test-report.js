@@ -63,6 +63,41 @@ function collectCases(suiteNode, out) {
   for (const child of suiteNode.testsuite || []) collectCases(child, out);
 }
 
+/**
+ * Works out WHAT a test case checks, from the way the test file is written.
+ *   Jest (jest-junit, ancestor separator " > ", file attribute):
+ *       describe('<source file>') > describe('<function>()') > test('<case>')
+ *   Vitest: classname is the test file path, name is "describe > ... > case"
+ * Returns { source, fn, title, testFile }.
+ */
+function classify(tc, label) {
+  const classname = tc['@_classname'] || '';
+  const name = tc['@_name'] || '(unnamed)';
+  const isWeb = /web/i.test(label);
+  const SRC = /\.[cm]?[jt]sx?(\s|$)/;
+
+  if (/\.(test|spec)\.[cm]?[jt]sx?$/.test(classname)) {
+    const parts = name.split(' > ');
+    const title = parts.pop();
+    return {
+      testFile: 'apps/web/' + classname,
+      source: 'apps/web/' + classname.replace(/\.(test|spec)(\.[cm]?[jt]sx?)$/, '$2'),
+      fn: parts.join(' > ') || '(whole file)',
+      title,
+    };
+  }
+
+  const testFile = tc['@_file'] ? 'apps/api/' + String(tc['@_file']).split('\\').join('/').replace(/^\.?\//, '') : '';
+  const parts = classname.split(' > ').filter(Boolean);
+  if (parts.length && SRC.test(parts[0])) {
+    const src = parts[0].replace(/\s*\(.*\)\s*$/, '');
+    const full = /^(apps|src)\//.test(src) ? src : (isWeb ? 'apps/web/' : 'apps/api/src/') + src;
+    return { testFile, source: full, fn: parts.slice(1).join(' > ') || '(whole file)', title: name };
+  }
+  const guess = testFile ? testFile.split('/').pop().replace(/\.(test|spec)(\.[cm]?[jt]sx?)$/, '$2') : '(unknown)';
+  return { testFile, source: guess, fn: parts.join(' > ') || '(general)', title: name };
+}
+
 function parseFile(file) {
   const doc = parser.parse(fs.readFileSync(file, 'utf8'));
   const root = doc.testsuites || doc;
@@ -78,10 +113,14 @@ function parseFile(file) {
   const results = cases.map((tc) => {
     const failed = (tc.failure && tc.failure.length) || (tc.error && tc.error.length);
     const skipped = tc.skipped && tc.skipped.length;
+    const c = classify(tc, label);
     return {
       suite: label,
-      group: tc['@_classname'] || '',
-      name: tc['@_name'] || '(unnamed)',
+      source: c.source,
+      fn: c.fn,
+      testFile: c.testFile,
+      group: c.fn, // kept for older code paths
+      name: c.title,
       time: Number(tc['@_time'] || 0),
       status: failed ? 'failed' : skipped ? 'skipped' : 'passed',
       message: failed ? failureMessage(tc.failure && tc.failure.length ? tc.failure : tc.error) : '',
@@ -111,7 +150,7 @@ async function main() {
       skipped: g.results.filter((r) => r.status === 'skipped').length,
       durationSec: Math.round(sum(g.results, (r) => r.time) * 100) / 100,
     })),
-    failures: all.filter((r) => r.status === 'failed').map((r) => ({ suite: r.suite, name: `${r.group ? r.group + ' > ' : ''}${r.name}`.slice(0, 300), message: r.message })),
+    failures: all.filter((r) => r.status === 'failed').map((r) => ({ suite: r.suite, name: `${r.fn} > ${r.name}`.slice(0, 300), source: r.source, message: r.message })),
   };
 
   // Every test case, numbered exactly like the Excel sheet (TC-001, TC-002, ...). Used by the email body.
@@ -120,12 +159,25 @@ async function main() {
     g.results.map((r) => ({
       id: `TC-${String(++seq).padStart(3, '0')}`,
       type: testType(g.label),
-      group: r.group,
+      source: r.source,
+      fn: r.fn,
+      testFile: r.testFile,
       name: r.name,
       status: r.status,
       time: r.time,
     }))
   );
+
+  // Roll-up: one row per function (source file + function) with its pass / fail counts.
+  const byFn = new Map();
+  for (const c of summary.cases) {
+    const key = `${c.type}|${c.source}|${c.fn}`;
+    if (!byFn.has(key)) byFn.set(key, { type: c.type, source: c.source, fn: c.fn, total: 0, passed: 0, failed: 0, skipped: 0 });
+    const f = byFn.get(key);
+    f.total += 1;
+    f[c.status] += 1;
+  }
+  summary.functions = [...byFn.values()].map((f) => ({ ...f, result: f.failed ? 'FAILED' : f.passed ? 'PASSED' : 'SKIPPED' }));
 
   const env = process.env;
   const meta = {
@@ -167,7 +219,7 @@ function mergedJunit(summary, groups) {
         g.results
           .map((r) => {
             const body = r.status === 'failed' ? `<failure message="${esc(r.message.split('\n')[0])}">${esc(r.message)}</failure>` : r.status === 'skipped' ? '<skipped/>' : '';
-            return `    <testcase classname="${esc(r.group)}" name="${esc(r.name)}" time="${r.time}">${body}</testcase>`;
+            return `    <testcase classname="${esc(r.source + ' > ' + r.fn)}" name="${esc(r.name)}" time="${r.time}">${body}</testcase>`;
           })
           .join('\n') +
         `\n  </testsuite>`
@@ -195,12 +247,23 @@ function renderHtml(s, groups, meta) {
       s.failures.map((f) => `<div class="fail"><div class="fn">${esc(f.name)}</div><div class="fs">${esc(f.suite)}</div><pre>${esc(String(f.message).slice(0, 4000))}</pre></div>`).join('')
     : '';
 
+  const fnRows = (s.functions || [])
+    .map(
+      (f) =>
+        `<tr><td>${esc(f.source)}</td><td><strong>${esc(f.fn)}</strong></td><td class="n">${f.total}</td><td class="n g">${f.passed}</td><td class="n ${f.failed ? 'r' : ''}">${f.failed}</td><td class="n a">${f.skipped}</td>` +
+        `<td><span class="b ${f.result.toLowerCase()}">${f.result}</span></td></tr>`
+    )
+    .join('');
+  const fnTable = fnRows
+    ? `<h2>Results by function</h2><table><tr><th>Source file</th><th>Function / feature</th><th class="n">Cases</th><th class="n">Passed</th><th class="n">Failed</th><th class="n">Skipped</th><th>Result</th></tr>${fnRows}</table>`
+    : '';
+
   const details = groups
     .map(
       (g) =>
-        `<details><summary>${esc(g.label)} <span>(${g.results.length} tests)</span></summary><table class="list"><tr><th>Status</th><th>Test</th><th class="n">Time</th></tr>` +
+        `<details><summary>${esc(g.label)} <span>(${g.results.length} tests)</span></summary><table class="list"><tr><th>Status</th><th>Source file</th><th>Function</th><th>Test case</th><th class="n">Time</th></tr>` +
         g.results
-          .map((r) => `<tr class="${r.status}"><td><span class="b ${r.status}">${r.status}</span></td><td>${esc((r.group ? r.group + ' > ' : '') + r.name)}</td><td class="n">${r.time}s</td></tr>`)
+          .map((r) => `<tr class="${r.status}"><td><span class="b ${r.status}">${r.status}</span></td><td>${esc(r.source)}</td><td>${esc(r.fn)}</td><td>${esc(r.name)}</td><td class="n">${r.time}s</td></tr>`)
           .join('') +
         `</table></details>`
     )
@@ -231,6 +294,7 @@ footer{margin-top:24px;font-size:12px;color:#94a3b8;text-align:center}
 <div class="cards">${card('Total', s.total, '#0f172a')}${card('Passed', s.passed, '#15803d')}${card('Failed', s.failed, s.failed ? '#b42318' : '#64748b')}${card('Skipped', s.skipped, '#b45309')}${card('Duration', s.durationSec + 's', '#0f172a')}${card('Pass rate', passRate + '%', color)}</div>
 <h2>Build information</h2><table class="meta">${metaRows}</table>
 <h2>Results by suite</h2><table><tr><th>Suite</th><th class="n">Total</th><th class="n">Passed</th><th class="n">Failed</th><th class="n">Skipped</th><th class="n">Time</th></tr>${suiteRows}</table>
+${fnTable}
 ${failures}
 <h2>All test cases</h2>${details}
 <footer>Generated automatically by the CI/CD pipeline &middot; ${esc(meta.Generated)}</footer>

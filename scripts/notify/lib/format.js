@@ -109,8 +109,8 @@ function testCasesHtml(summary, limit = 60) {
     .map(
       (c) =>
         `<tr><td style="${td}font-family:Consolas,Menlo,monospace;color:#64748b;white-space:nowrap;">${escapeHtml(c.id)}</td>` +
-        `<td style="${td}color:#64748b;">${escapeHtml(c.type)}</td>` +
-        `<td style="${td}">${c.group ? `<span style="color:#64748b;">${escapeHtml(c.group)} &rsaquo;</span> ` : ''}${escapeHtml(c.name)}</td>` +
+        `<td style="${td}"><strong>${escapeHtml(c.fn)}</strong><div style="font:10px Arial,sans-serif;color:#64748b;">${escapeHtml(c.source)}</div></td>` +
+        `<td style="${td}">${escapeHtml(c.name)}</td>` +
         `<td style="${td}" align="center">${badge(c.status)}</td>` +
         `<td style="${td}" align="right">${Number(c.time).toFixed(2)}s</td></tr>`
     )
@@ -121,11 +121,37 @@ function testCasesHtml(summary, limit = 60) {
       : '';
   return (
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:12px Arial,sans-serif;border:1px solid #e2e8f0;">` +
-    `<tr style="background:#f1f5f9;color:#475569;font-size:11px;text-transform:uppercase;"><th align="left" style="padding:6px 8px;">TC ID</th><th align="left" style="padding:6px 8px;">Type</th>` +
+    `<tr style="background:#f1f5f9;color:#475569;font-size:11px;text-transform:uppercase;"><th align="left" style="padding:6px 8px;">TC ID</th><th align="left" style="padding:6px 8px;">Function (source file)</th>` +
     `<th align="left" style="padding:6px 8px;">Test case</th><th style="padding:6px 8px;">Status</th><th align="right" style="padding:6px 8px;">Time</th></tr>` +
     rows +
     `</table>` +
     more
+  );
+}
+
+/** "Which function passed or failed": one row per function (source file + function), failed functions first. */
+function functionsHtml(summary) {
+  const fns = (summary && summary.functions) || [];
+  if (!fns.length) return '';
+  const order = { FAILED: 0, SKIPPED: 1, PASSED: 2 };
+  const sorted = fns.map((f, i) => ({ ...f, i })).sort((a, b) => order[a.result] - order[b.result] || a.i - b.i);
+  const m = { PASSED: ['#dcfce7', '#166534'], FAILED: ['#fee2e2', '#991b1b'], SKIPPED: ['#fef3c7', '#92400e'] };
+  const td = 'padding:6px 8px;border-top:1px solid #e2e8f0;vertical-align:top;';
+  const rows = sorted
+    .slice(0, 80)
+    .map(
+      (f) =>
+        `<tr><td style="${td}"><strong>${escapeHtml(f.fn)}</strong><div style="font:10px Arial,sans-serif;color:#64748b;">${escapeHtml(f.source)}</div></td>` +
+        `<td style="${td}" align="center">${f.passed}/${f.total}</td>` +
+        `<td style="${td}" align="center"><span style="display:inline-block;min-width:58px;text-align:center;padding:2px 6px;border-radius:10px;background:${m[f.result][0]};color:${m[f.result][1]};font:700 10px Arial,sans-serif;">${f.result}</span></td></tr>`
+    )
+    .join('');
+  return (
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:12px Arial,sans-serif;border:1px solid #e2e8f0;">` +
+    `<tr style="background:#f1f5f9;color:#475569;font-size:11px;text-transform:uppercase;"><th align="left" style="padding:6px 8px;">Function (source file)</th>` +
+    `<th style="padding:6px 8px;">Passed</th><th style="padding:6px 8px;">Result</th></tr>` +
+    rows +
+    `</table>`
   );
 }
 
@@ -149,4 +175,4 @@ function failedTestsHtml(summary, mask) {
   return items + more;
 }
 
-module.exports = { buildMasker, stripAnsi, humanDuration, logTailHtml, testSummaryHtml, testCasesHtml, failedTestsHtml };
+module.exports = { buildMasker, stripAnsi, humanDuration, logTailHtml, testSummaryHtml, testCasesHtml, functionsHtml, failedTestsHtml };

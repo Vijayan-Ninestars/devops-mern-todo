@@ -488,3 +488,49 @@ Each stage builds its own report with
 `node scripts/reports/generate-test-report.js --input reports/unit --output reports/unit-report --name unit-test-report --title "Unit test report"`,
 and the same files are kept as pipeline artifacts (`unit-test-report`, `integration-test-report`, `test-report`).
 When a stage fails, its email lists all its test cases with the failed ones first and the error text of each failure.
+
+## 16. Test cases per function, and which file passed or failed
+
+Every report (Excel, HTML, the stage emails and the final email) shows **which function each test case checks, in which source file,
+and whether it passed or failed**.
+
+### How the tests are organised (the convention the report reads)
+
+```js
+// apps/api/tests/unit/todos.service.test.js
+describe('modules/todos/todos.service.js', () => {      // 1. the SOURCE FILE under test
+  describe('getById()', () => {                         // 2. the FUNCTION under test
+    test('returns the todo when it exists', ...);       // 3. the TEST CASE (what is checked)
+    test('throws a 404 error when the todo does not exist', ...);
+  });
+});
+```
+
+| Folder | What it tests | Mocks |
+|---|---|---|
+| `apps/api/tests/unit/` | single functions: service, repository, controller, validators, `validate()`, error handlers, `ApiError`, `ApiResponse`, `config/env.js` | the layer below (repository, database pool, service) |
+| `apps/api/tests/api/` | HTTP endpoints through the real Express app (`GET /api/todos`, `POST /api/todos`, ...), health check, security headers | the repository |
+| `apps/api/tests/integration/` | the real database | nothing (runs only with `RUN_DB_TESTS=true`, so in CI) |
+| `apps/web/src/**/*.test.jsx` | React components (`TodoForm`, `TodoItem`, `TodoPage`) | the API |
+
+For the web tests the source file is the component next to the test (`TodoForm.test.jsx` tests `TodoForm.jsx`) and the first
+`describe` is the feature name.
+
+When you add a function, add `describe('<function>()')` with at least one passing case and one failing/edge case under the
+right file. The report then lists it automatically.
+
+### What the report shows
+
+| Where | What you see |
+|---|---|
+| Excel sheet **By Function** | one row per function: test type, source file, function, cases, passed, failed, skipped, **Result** (green PASSED / red FAILED / amber SKIPPED) |
+| Excel sheet **Test Cases** | one row per test case: TC ID, type, **source file**, **function**, test case, **test file**, status, time, failure details |
+| Excel sheet **Failed Tests** | the failed cases with source file, function and the full error |
+| Email body: **Result by function** | functions with `passed/total` and a result badge, **failed functions first** |
+| Email body: **Test cases** | each test case under its function and source file, with status |
+
+Example: if `toggle()` in `todos.service.js` has 2 cases and one fails, the report shows `toggle()  todos.service.js  1/2  FAILED`,
+and the failed case with its expected and received values.
+
+jest-junit is configured by these settings (already in the workflows):
+`JEST_JUNIT_CLASSNAME={classname}`, `JEST_JUNIT_TITLE={title}`, `JEST_JUNIT_ANCESTOR_SEPARATOR=" > "`, `JEST_JUNIT_ADD_FILE_ATTRIBUTE=true`.
