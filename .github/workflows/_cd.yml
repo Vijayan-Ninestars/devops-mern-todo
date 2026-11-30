@@ -141,17 +141,20 @@ jobs:
     # While the approval is pending, the job waits here and no email about "started" is sent yet.
     environment:
       name: ${{ inputs.environment }}
-      url: ${{ vars.APP_URL }}
+      url: ${{ vars.STG_APP_URL && inputs.environment == 'staging' && vars.STG_APP_URL || vars.APP_URL }}
+    # Names: staging uses the *_STG_* names (SSH_STG_HOST, DB_STG_PASSWORD, STG_PORT ...); if one is not
+    # defined, or for production, the plain names (SSH_HOST, DB_PASSWORD, PORT ...) are used.
+    # A name may be stored as a secret OR as a variable; both are accepted for DB name and port.
     env:
-      SSH_HOST: ${{ secrets.SSH_HOST }}
-      SSH_USER: ${{ secrets.SSH_USER }}
-      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      SSH_HOST: ${{ inputs.environment == 'staging' && secrets.SSH_STG_HOST || secrets.SSH_HOST }}
+      SSH_USER: ${{ inputs.environment == 'staging' && secrets.SSH_STG_USER || secrets.SSH_USER }}
+      SSH_PRIVATE_KEY: ${{ inputs.environment == 'staging' && secrets.SSH_STG_PRIVATE_KEY || secrets.SSH_PRIVATE_KEY }}
+      SSH_KNOWN_HOSTS: ${{ inputs.environment == 'staging' && secrets.SSH_STG_KNOWN_HOSTS || secrets.SSH_KNOWN_HOSTS }}
       DEPLOY_DIR: ${{ inputs.deploy_dir }}
-      PORT: ${{ vars.PORT || '5000' }}
-      DB_USER: ${{ secrets.DB_USER || 'postgres' }}
-      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-      DB_NAME: ${{ vars.DB_NAME || 'todo_db' }}
+      PORT: ${{ inputs.environment == 'staging' && (vars.STG_PORT || secrets.STG_PORT) || vars.PORT || secrets.PORT || '5000' }}
+      DB_USER: ${{ inputs.environment == 'staging' && secrets.DB_STG_USER || secrets.DB_USER || 'postgres' }}
+      DB_PASSWORD: ${{ inputs.environment == 'staging' && secrets.DB_STG_PASSWORD || secrets.DB_PASSWORD }}
+      DB_NAME: ${{ inputs.environment == 'staging' && (vars.DB_STG_NAME || secrets.DB_STG_NAME) || vars.DB_NAME || secrets.DB_NAME || 'todo_db' }}
       IMAGE_REPO: ${{ needs.cd-start.outputs.image_repo }}
       IMAGE_TAG: ${{ needs.cd-start.outputs.image_tag }}
       REGISTRY: ghcr.io
@@ -215,7 +218,7 @@ jobs:
           stage: AWS EC2 deployment
           image: ${{ env.IMAGE_REPO }}:${{ env.IMAGE_TAG }}
           previous-version: ${{ env.NOTIFY_PREVIOUS_VERSION }}
-          app-url: ${{ vars.APP_URL }}
+          app-url: ${{ vars.STG_APP_URL && inputs.environment == 'staging' && vars.STG_APP_URL || vars.APP_URL }}
 
       - name: Email - deployment failed
         if: failure()
