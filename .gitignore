@@ -3,6 +3,6 @@ dist
 .env
 logs
 
-coverage
-reports
-notify-out
+coverage/
+/reports/
+/notify-out/
