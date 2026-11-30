@@ -60,7 +60,7 @@ const cases = [
   { NOTIFY_TEMPLATE: 'ci-started', NOTIFY_STAGE: 'CI pipeline' },
   { NOTIFY_TEMPLATE: 'build-success', NOTIFY_STAGE: 'Dependency installation', NOTIFY_MESSAGE: 'Installed API and web dependencies from the lock files.' },
   { NOTIFY_TEMPLATE: 'build-failure', NOTIFY_STAGE: 'Unit tests', NOTIFY_MESSAGE: 'Step "Run API unit tests" exited with code 1.' },
-  { NOTIFY_TEMPLATE: 'test-report', NOTIFY_STAGE: 'Test report', NOTIFY_SUMMARY_FILE: summaryFile, NOTIFY_TEST_REPORT_URL: 'https://github.com/acme/todo-app/actions/runs/1234567890#artifacts', NOTIFY_ATTACHMENTS: path.join(path.dirname(summaryFile), 'test-report.html') },
+  { NOTIFY_TEMPLATE: 'test-report', NOTIFY_STAGE: 'Test report', NOTIFY_SUMMARY_FILE: summaryFile, NOTIFY_TEST_REPORT_URL: 'https://github.com/acme/todo-app/actions/runs/1234567890#artifacts', NOTIFY_ATTACHMENTS: [path.join(path.dirname(summaryFile), 'test-report.xlsx'), path.join(path.dirname(summaryFile), 'test-report.html')].join(',') },
   { NOTIFY_TEMPLATE: 'cd-started', NOTIFY_STAGE: 'Deployment pipeline', NOTIFY_IMAGE: 'ghcr.io/acme/todo-app:3f9c2ab71d0e', NOTIFY_APPROVAL_NOTE: 'Production deploys wait for a reviewer to approve in GitHub (Environments).' },
   { NOTIFY_TEMPLATE: 'deploy-success', NOTIFY_STAGE: 'AWS EC2 deployment', NOTIFY_IMAGE: 'ghcr.io/acme/todo-app:3f9c2ab71d0e', NOTIFY_PREVIOUS_VERSION: '9a8b7c6d5e4f', NOTIFY_APP_URL: 'http://203.0.113.10:5001' },
   { NOTIFY_TEMPLATE: 'deploy-failure', NOTIFY_STAGE: 'AWS EC2 deployment', NOTIFY_ROLLBACK_RESULT: 'completed', NOTIFY_MESSAGE: 'Health check failed after 12 attempts.' },

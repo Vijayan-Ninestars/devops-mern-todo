@@ -6,6 +6,7 @@
  *   <output>/test-report.html   professional single-file report (also attached to the email)
  *   <output>/summary.json       machine-readable totals used by the email templates
  *   <output>/junit-merged.xml   one merged JUnit file (handy for tools that want a single file)
+ *   <output>/test-report.xlsx   Excel report, one row per test case (also attached to the email)
  *
  * Usage: node generate-test-report.js --input reports --output reports/test-report
  * Meta shown in the report comes from env: NOTIFY_BUILD_VERSION, NOTIFY_ENVIRONMENT, NOTIFY_PIPELINE_URL ...
@@ -13,7 +14,8 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { XMLParser } = require(path.join(__dirname, '..', 'notify', 'node_modules', 'fast-xml-parser'));
+const { XMLParser } = require('fast-xml-parser');   // installed by: npm ci --prefix scripts/reports
+const { writeExcel } = require('./excel-report');
 
 function arg(name, def) {
   const i = process.argv.indexOf(`--${name}`);
@@ -86,7 +88,7 @@ function parseFile(file) {
   return { label, file, results };
 }
 
-function main() {
+async function main() {
   const files = walk(INPUT);
   const groups = files.map(parseFile).filter((g) => g.results.length);
 
@@ -126,6 +128,12 @@ function main() {
   fs.writeFileSync(path.join(OUTPUT, 'summary.json'), JSON.stringify(summary, null, 2));
   fs.writeFileSync(path.join(OUTPUT, 'test-report.html'), renderHtml(summary, groups, meta));
   fs.writeFileSync(path.join(OUTPUT, 'junit-merged.xml'), mergedJunit(summary, groups));
+  try {
+    await writeExcel(path.join(OUTPUT, 'test-report.xlsx'), summary, groups, meta);
+  } catch (err) {
+    // The Excel file is a bonus: never lose the HTML report because of it.
+    console.warn('WARNING: could not write the Excel report: ' + err.message);
+  }
 
   console.log(
     `Test report: ${summary.total} tests, ${summary.passed} passed, ${summary.failed} failed, ${summary.skipped} skipped ` +
@@ -213,4 +221,7 @@ ${failures}
 </div></body></html>`;
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -25,7 +25,7 @@ For this repository (React + Vite, Node/Express, **PostgreSQL**, Docker, AWS EC2
 | 5 | GitLab CI/CD Variables | section 6 |
 | 6 | Node.js email notification utility | `scripts/notify/send-email.js` and `scripts/notify/lib/*` |
 | 7 | HTML email templates (8) | `scripts/notify/templates/*.html` |
-| 8 | Automated test report (HTML + JUnit XML + JSON) | `scripts/reports/generate-test-report.js` |
+| 8 | Automated test report (**Excel**, HTML, JUnit XML, JSON) | `scripts/reports/generate-test-report.js`, `scripts/reports/excel-report.js` |
 | 9 | Docker build and push | `_cd.yml` jobs `image-build`, `image-push`; GitLab `image-build`, `image-push` |
 | 10 | AWS EC2 deployment | `scripts/deploy/*.sh`, `_cd.yml` job `deploy` |
 | 11 | Error handling and rollback | section 10 |
@@ -52,7 +52,8 @@ For this repository (React + Vite, Node/Express, **PostgreSQL**, Docker, AWS EC2
 │   │   ├── package.json / package-lock.json   # nodemailer, fast-xml-parser
 │   │   ├── lib/  context.js render.js format.js templates.js
 │   │   └── templates/  layout.html + 8 body templates
-│   ├── reports/generate-test-report.js  # JUnit XML  ->  HTML + summary.json + merged JUnit
+│   ├── reports/generate-test-report.js  # JUnit XML  ->  Excel + HTML + summary.json + merged JUnit
+│   ├── reports/excel-report.js          # builds test-report.xlsx (Summary / Test Cases / Failed Tests)
 │   └── deploy/
 │       ├── setup-ssh.sh                 # key + known_hosts on the runner
 │       ├── run-remote.sh                # runs a script on the server over SSH (secrets via stdin)
@@ -75,7 +76,7 @@ git push staging  ──► staging.yml                       git push main ─�
         ┌────────────────┴───────── _ci.yml ───────────────────────────────┘
         │  start ─► install ─► build ┐
         │              ├─► unit ─────┼─► quality(Sonar) ─┐
-        │              └─► integration ─────────────────┼─► report (always) ─► test-report email + HTML attachment
+        │              └─► integration ─────────────────┼─► report (always) ─► test-report email + Excel and HTML attachments
         │   (each stage mails its own result, red or green)
         ▼  all green?
      _cd.yml:  cd-start ─► image-build ─► image-push ─► deploy ──► health check ──► success email
@@ -100,7 +101,7 @@ git push staging  ──► staging.yml                       git push main ─�
 | Unit tests completed | `build-success` / `build-failure` | end of `unit` |
 | Integration tests completed | `build-success` / `build-failure` | end of `integration` |
 | Code quality (SonarQube) completed | `build-success` / `build-failure` | end of `quality` (skipped silently if `SONAR_TOKEN` is not set) |
-| Test execution report | `test-report` | end of CI, always, HTML attached |
+| Test execution report | `test-report` | end of CI, always; **Excel (.xlsx) and HTML attached** |
 | Deployment started | `cd-started` | start of CD (mentions the approval for production) |
 | Docker image build / push completed | `build-success` / `build-failure` | end of `image-build`, `image-push` |
 | AWS EC2 deployment started | `cd-started` | first step of `deploy` (after approval) |
@@ -301,7 +302,7 @@ gh run view <id> --log-failed                  # only the failing step's log
 | Situation | What happens |
 |---|---|
 | Any CI stage fails | that stage emails a **failure** mail with the last 60 log lines (secrets masked); later stages are skipped; the report email is red; CD does not start |
-| Tests fail | the `test-report` email lists the failed test cases with their messages; the HTML attachment has full details |
+| Tests fail | the `test-report` email lists the failed test cases with their messages; the Excel attachment has one row per test case, and the HTML attachment has the full details |
 | Email server is down | the script retries 3 times, then prints a warning and **does not fail** the pipeline (`NOTIFY_STRICT=true` changes that) |
 | `DB_PASSWORD` is empty | `deploy.sh` stops immediately with a clear message |
 | Health check fails after deploy | `rollback.sh` rewrites `IMAGE_TAG` in `/opt/.../.env` to the previous version, restarts, checks `/health` again |
@@ -366,7 +367,8 @@ cd apps/api && JEST_JUNIT_OUTPUT_DIR=../../reports/unit JEST_JUNIT_OUTPUT_NAME=a
 cd apps/web && npx vitest run --reporter=junit --outputFile.junit=../../reports/unit/web-unit.xml && cd ../..
 cd scripts/notify && npm ci && cd ../..
 node scripts/reports/generate-test-report.js --input reports --output reports/test-report
-#    open reports/test-report/test-report.html in a browser
+#    open reports/test-report/test-report.xlsx in Excel and test-report.html in a browser
+#    (first run: cd scripts/reports && npm ci)
 
 # 2. Render all 8 emails (sends nothing); open notify-out/*.html in a browser
 cd scripts/notify && npm run preview
@@ -440,7 +442,7 @@ A composite action: installs the notifier dependencies and runs `send-email.js` 
 | Script | Role |
 |---|---|
 | `send-email.js` | builds the email from the template and variables, masks secrets, attaches files, sends with 3 retries, never fails the pipeline |
-| `generate-test-report.js` | parses all JUnit XML (Jest, Vitest, others) and writes `test-report.html`, `summary.json`, `junit-merged.xml` |
+| `generate-test-report.js` | parses all JUnit XML (Jest, Vitest, others) and writes `test-report.xlsx`, `test-report.html`, `summary.json`, `junit-merged.xml` |
 | `setup-ssh.sh` | writes the private key (mode 600) and `known_hosts` |
 | `run-remote.sh` | sends exported variables and the chosen script to the server via stdin and runs it with `bash -s` |
 | `deploy.sh` | saves the previous tag, writes `.env`, logs in, `docker compose pull/up`, health check (12 x 5 s), prune |
@@ -452,3 +454,20 @@ A composite action: installs the notifier dependencies and runs `send-email.js` 
 * **Fewer emails**: set `stage_emails: false` in `staging.yml` / `production.yml` (GitLab: `NOTIFY_STAGE_EMAILS: "false"` in a job).
 * **Change the look**: edit `templates/layout.html` (table-based HTML with inline styles so it renders in Outlook and Gmail).
 * **Another test report format**: any tool that writes JUnit XML into `reports/` is picked up automatically.
+
+## 15. The Excel test report (`test-report.xlsx`)
+
+Attached to every "Test execution report" email, together with the HTML report. It has three sheets:
+
+| Sheet | Content |
+|---|---|
+| **Summary** | overall result (green or red banner), build information (project, environment, build version, branch, commit, pipeline run), totals (total, passed, failed, skipped, pass rate, duration) and a table by test type |
+| **Test Cases** | **one row per test case**: `TC ID`, test type (for example "Backend (API) - Unit"), module / test group, the test case name, **Status** (green PASSED, red FAILED, amber SKIPPED), duration in seconds and the failure details. The header row is frozen and every column has a filter, so you can filter by `FAILED` or by test type |
+| **Failed Tests** | only the failed test cases with the full error message and stack, or "No failed tests" when everything passed |
+
+Test case names come from the test files, so write clear test titles: `test('POST creates a todo', ...)` inside `describe('/api/todos', ...)`
+appears as module `/api/todos` and test case `POST creates a todo`. Test types are recognised from the JUnit file names
+(`api-unit.xml`, `web-unit.xml`, `api-integration.xml`).
+
+To build it locally: `cd scripts/reports && npm ci`, run the tests with JUnit output (section 12), then
+`node scripts/reports/generate-test-report.js --input reports --output reports/test-report`.

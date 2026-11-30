@@ -295,8 +295,9 @@ jobs:
       - name: Generate HTML report and summary
         run: |
           npm ci --prefix scripts/notify --no-audit --no-fund --loglevel=error
+          npm ci --prefix scripts/reports --no-audit --no-fund --loglevel=error
           node scripts/reports/generate-test-report.js --input reports --output reports/test-report
-      - name: Keep the report (HTML, JSON, merged JUnit XML)
+      - name: Keep the report (HTML, Excel, JSON, merged JUnit XML)
         id: upload-report
         if: always()
         uses: actions/upload-artifact@v4
@@ -314,5 +315,5 @@ jobs:
           status: ${{ contains(needs.*.result, 'failure') && 'failure' || '' }}
           message: ${{ contains(needs.*.result, 'failure') && 'At least one pipeline stage failed. See the individual stage emails and the pipeline run.' || '' }}
           summary-file: ${{ github.workspace }}/reports/test-report/summary.json
-          attachments: ${{ github.workspace }}/reports/test-report/test-report.html
+          attachments: ${{ github.workspace }}/reports/test-report/test-report.xlsx,${{ github.workspace }}/reports/test-report/test-report.html
           test-report-url: ${{ steps.upload-report.outputs.artifact-url }}

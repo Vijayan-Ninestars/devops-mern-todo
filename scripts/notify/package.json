@@ -4,14 +4,15 @@
   "private": true,
   "description": "Email notifications and test-report generation for CI/CD pipelines (GitHub Actions and GitLab CI).",
   "license": "UNLICENSED",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "report": "node ../reports/generate-test-report.js",
     "send": "node send-email.js",
     "preview": "node preview.js"
   },
   "dependencies": {
-    "fast-xml-parser": "^4.5.0",
     "nodemailer": "^6.9.16"
   }
 }
