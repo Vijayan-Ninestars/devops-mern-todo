@@ -190,7 +190,11 @@ jobs:
       - name: Find the version that was running before
         if: always()
         run: |
-          prev="$(sed -n 's/^Previous version: \([^ ]*\) .*/\1/p' logs/deploy.log 2>/dev/null | head -n1)"
+          prev=""
+          # The log exists only when the deploy step really ran (SSH may have failed before that).
+          if [ -f logs/deploy.log ]; then
+            prev="$(sed -n 's/^Previous version: \([^ ]*\) .*/\1/p' logs/deploy.log | head -n1)"
+          fi
           echo "NOTIFY_PREVIOUS_VERSION=${prev}" >> "$GITHUB_ENV"
 
       # ---- automatic rollback: only when the deploy step failed (e.g. the health check)
