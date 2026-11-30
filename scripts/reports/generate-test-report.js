@@ -145,13 +145,14 @@ async function main() {
     await writeExcel(path.join(OUTPUT, 'test-report.xlsx'), summary, groups, meta);
   } catch (err) {
     // The Excel file is a bonus: never lose the HTML report because of it.
-    console.warn('WARNING: could not write the Excel report: ' + err.message);
+    console.warn((process.env.GITHUB_ACTIONS === 'true' ? '::error::' : 'ERROR: ') + 'Could not write the Excel report (test-report.xlsx): ' + err.message);
   }
 
   console.log(
     `Test report: ${summary.total} tests, ${summary.passed} passed, ${summary.failed} failed, ${summary.skipped} skipped ` +
       `(${summary.durationSec}s) from ${groups.length} file(s) -> ${path.join(OUTPUT, 'test-report.html')}`
   );
+  console.log('Files written: ' + fs.readdirSync(OUTPUT).map((f) => `${f} (${fs.statSync(path.join(OUTPUT, f)).size} bytes)`).join(', '));
   // The email step decides how to react; this script only fails when it could not read anything useful.
   if (!summary.total) console.warn('WARNING: no test results found under ' + INPUT);
 }

@@ -70,6 +70,7 @@ function buildEmail(name, env = process.env) {
   if (!registry[name]) throw new Error(`Unknown template "${name}". Available: ${Object.keys(registry).filter((k) => k !== 'STATUS_STYLE').join(', ')}`);
   const mask = buildMasker(env);
 
+  const attachInfo = collectAttachments(env);
   const ctx = buildContext(env);
   const summary = readJson(env.NOTIFY_SUMMARY_FILE);
   const status = resolveStatus(name, ctx, summary, env);
@@ -87,6 +88,7 @@ function buildEmail(name, env = process.env) {
     ATTEMPT_NOTE: Number(ctx.RUN_ATTEMPT) > 1 ? `Re-run, attempt ${ctx.RUN_ATTEMPT}` : '',
     TEST_SUMMARY_HTML: testSummaryHtml(summary),
     TEST_CASES_HTML: testCasesHtml(summary),
+    ATTACHMENTS_HTML: attachmentsHtml(attachInfo),
     FAILED_TESTS_HTML: failedTestsHtml(summary, mask),
     LOG_TAIL_HTML: logTailHtml(env.NOTIFY_LOG_FILE, Number(env.NOTIFY_LOG_LINES) || 60, mask),
   });
@@ -98,28 +100,50 @@ function buildEmail(name, env = process.env) {
     `${style.emoji} [${ctx.ENVIRONMENT}] ${ctx.PROJECT_NAME} - ${ctx.HEADLINE} - ${ctx.BRANCH}@${ctx.COMMIT}` +
     (ctx.ATTEMPT_NOTE ? ` (attempt ${ctx.RUN_ATTEMPT})` : '');
 
-  return { ctx, status, subject, html, text: htmlToText(html) };
+  return { ctx, status, subject, html, text: htmlToText(html), attachments: attachInfo.files.map(({ filename, path: p }) => ({ filename, path: p })) };
 }
 
+/** Files to attach, plus a list of problems (missing / too big) so the email itself can say what happened. */
 function collectAttachments(env) {
-  const files = String(env.NOTIFY_ATTACHMENTS || '')
+  const wanted = String(env.NOTIFY_ATTACHMENTS || '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  const out = [];
-  for (const f of files) {
+  const files = [];
+  const problems = [];
+  for (const f of wanted) {
+    const name = path.basename(f);
     if (!fs.existsSync(f)) {
       warn(`attachment not found, skipped: ${f}`);
+      problems.push(`${name} (the file was not created by the pipeline)`);
       continue;
     }
     const size = fs.statSync(f).size;
     if (size > 5 * 1024 * 1024) {
       warn(`attachment larger than 5 MB, skipped: ${f}`);
+      problems.push(`${name} (larger than 5 MB)`);
       continue;
     }
-    out.push({ filename: path.basename(f), path: f });
+    files.push({ filename: name, path: f, size });
   }
-  return out;
+  return { files, problems };
+}
+
+function attachmentsHtml({ files, problems }) {
+  if (!files.length && !problems.length) return '';
+  const kb = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+  const ok = files.length
+    ? `<div style="margin:12px 0 0;padding:10px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;font:13px Arial,sans-serif;color:#166534;">` +
+      `<strong>Attached files:</strong> ` +
+      files.map((f) => `${render('{{N}}', { N: f.filename })} (${kb(f.size)})`).join(' &nbsp;|&nbsp; ') +
+      `</div>`
+    : '';
+  const bad = problems.length
+    ? `<div style="margin:8px 0 0;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font:13px Arial,sans-serif;color:#92400e;">` +
+      `<strong>Not attached:</strong> ${problems.map((p) => render('{{P}}', { P: p })).join('; ')}. ` +
+      `Open the pipeline run and download the <em>test-report</em> artifact instead.</div>`
+    : '';
+  return ok + bad;
 }
 
 function createTransport(env, dryRun) {
@@ -169,7 +193,7 @@ async function main() {
     return;
   }
 
-  const { ctx, status, subject, html, text } = buildEmail(name, env);
+  const { ctx, status, subject, html, text, attachments } = buildEmail(name, env);
   const from = env.MAIL_FROM || env.MAIL_USERNAME || 'ci@localhost';
   const domain = (from.match(/@([^>\s]+)/) || [])[1] || 'localhost';
   const threadId = `<pipeline-${ctx.RUN_ID}@${domain}>`;
@@ -181,7 +205,7 @@ async function main() {
     subject,
     html,
     text,
-    attachments: collectAttachments(env),
+    attachments,
     // Same References header -> mail clients group every email of one pipeline run in one thread.
     inReplyTo: threadId,
     references: [threadId],
@@ -204,6 +228,7 @@ async function main() {
     console.log(`[dry-run] ${name}: ${subject}\n          -> ${path.join(out, name + '.html')}`);
   } else {
     console.log(`Email sent: "${subject}" -> to ${to.join(', ')}${cc.length ? ` cc ${cc.join(', ')}` : ''}`);
+    console.log(`Attachments sent: ${attachments.length ? attachments.map((a) => a.filename).join(', ') : 'none'}`);
   }
 }
 

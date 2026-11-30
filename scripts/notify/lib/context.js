@@ -6,7 +6,8 @@
 const fs = require('fs');
 const { humanDuration } = require('./format');
 
-const first = (...vals) => vals.find((v) => v !== undefined && v !== null && String(v).trim() !== '') ?? '';
+// first non-empty value; `false` is skipped too, so `isGithub && env.X` falls through to the next candidate
+const first = (...vals) => vals.find((v) => v !== undefined && v !== null && v !== false && String(v).trim() !== '') ?? '';
 
 function detectPlatform(env) {
   if (env.GITHUB_ACTIONS === 'true') return 'github';
