@@ -22,6 +22,8 @@ function arg(name, def) {
   return i > -1 ? process.argv[i + 1] : def;
 }
 
+const NAME = arg('name', 'test-report');                       // base file name: <name>.html / <name>.xlsx
+const TITLE = arg('title', 'Test Execution Report');           // heading inside the HTML and Excel report
 const INPUT = path.resolve(arg('input', 'reports'));
 const OUTPUT = path.resolve(arg('output', path.join(INPUT, 'test-report')));
 
@@ -139,10 +141,10 @@ async function main() {
 
   fs.mkdirSync(OUTPUT, { recursive: true });
   fs.writeFileSync(path.join(OUTPUT, 'summary.json'), JSON.stringify(summary, null, 2));
-  fs.writeFileSync(path.join(OUTPUT, 'test-report.html'), renderHtml(summary, groups, meta));
+  fs.writeFileSync(path.join(OUTPUT, `${NAME}.html`), renderHtml(summary, groups, meta));
   fs.writeFileSync(path.join(OUTPUT, 'junit-merged.xml'), mergedJunit(summary, groups));
   try {
-    await writeExcel(path.join(OUTPUT, 'test-report.xlsx'), summary, groups, meta);
+    await writeExcel(path.join(OUTPUT, `${NAME}.xlsx`), summary, groups, meta, TITLE);
   } catch (err) {
     // The Excel file is a bonus: never lose the HTML report because of it.
     console.warn((process.env.GITHUB_ACTIONS === 'true' ? '::error::' : 'ERROR: ') + 'Could not write the Excel report (test-report.xlsx): ' + err.message);
@@ -150,7 +152,7 @@ async function main() {
 
   console.log(
     `Test report: ${summary.total} tests, ${summary.passed} passed, ${summary.failed} failed, ${summary.skipped} skipped ` +
-      `(${summary.durationSec}s) from ${groups.length} file(s) -> ${path.join(OUTPUT, 'test-report.html')}`
+      `(${summary.durationSec}s) from ${groups.length} file(s) -> ${path.join(OUTPUT, NAME + '.html')}`
   );
   console.log('Files written: ' + fs.readdirSync(OUTPUT).map((f) => `${f} (${fs.statSync(path.join(OUTPUT, f)).size} bytes)`).join(', '));
   // The email step decides how to react; this script only fails when it could not read anything useful.
@@ -205,7 +207,7 @@ function renderHtml(s, groups, meta) {
     .join('');
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Test report - ${esc(meta.Project)}</title>
+<title>${esc(TITLE)} - ${esc(meta.Project)}</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f9;font:14px/1.5 Arial,Helvetica,sans-serif;color:#1e293b}
 .wrap{max-width:980px;margin:0 auto;padding:24px 16px}
@@ -225,7 +227,7 @@ details{background:#fff;border:1px solid #e2e8f0;border-radius:8px;margin:0 0 10
 .list{border:0;border-radius:0}.b{display:inline-block;min-width:62px;text-align:center;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff}.b.passed{background:#15803d}.b.failed{background:#b42318}.b.skipped{background:#b45309}
 footer{margin-top:24px;font-size:12px;color:#94a3b8;text-align:center}
 </style></head><body><div class="wrap">
-<div class="hero"><small>TEST EXECUTION REPORT</small><h1>${label}</h1><div>${esc(meta.Project)} &middot; ${esc(meta.Environment)} &middot; ${esc(meta.Branch)}</div><div class="bar"><i></i></div></div>
+<div class="hero"><small>${esc(TITLE.toUpperCase())}</small><h1>${label}</h1><div>${esc(meta.Project)} &middot; ${esc(meta.Environment)} &middot; ${esc(meta.Branch)}</div><div class="bar"><i></i></div></div>
 <div class="cards">${card('Total', s.total, '#0f172a')}${card('Passed', s.passed, '#15803d')}${card('Failed', s.failed, s.failed ? '#b42318' : '#64748b')}${card('Skipped', s.skipped, '#b45309')}${card('Duration', s.durationSec + 's', '#0f172a')}${card('Pass rate', passRate + '%', color)}</div>
 <h2>Build information</h2><table class="meta">${metaRows}</table>
 <h2>Results by suite</h2><table><tr><th>Suite</th><th class="n">Total</th><th class="n">Passed</th><th class="n">Failed</th><th class="n">Skipped</th><th class="n">Time</th></tr>${suiteRows}</table>

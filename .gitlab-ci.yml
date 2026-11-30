@@ -124,6 +124,8 @@ unit-tests:
   variables:
     NOTIFY_STAGE: "Unit tests"
     NOTIFY_LOG_FILE: logs/unit.log
+    NOTIFY_SUMMARY_FILE: $CI_PROJECT_DIR/reports/unit-report/summary.json
+    NOTIFY_ATTACHMENTS: $CI_PROJECT_DIR/reports/unit-report/unit-test-report.xlsx
     NOTIFY_MESSAGE: "All API and web unit tests passed. The full report follows at the end of the pipeline."
     JEST_JUNIT_OUTPUT_DIR: $CI_PROJECT_DIR/reports/unit
     JEST_JUNIT_OUTPUT_NAME: api-unit.xml
@@ -137,11 +139,16 @@ unit-tests:
     - |
       (cd apps/web && npx vitest run --reporter=default --reporter=junit \
         --outputFile.junit="$CI_PROJECT_DIR/reports/unit/web-unit.xml") 2>&1 | tee -a logs/unit.log
+  # after_script runs even when the tests failed: build this stage's report, then send the stage email with it
+  after_script:
+    - npm ci --prefix scripts/reports --no-audit --no-fund --loglevel=error || true
+    - node scripts/reports/generate-test-report.js --input reports/unit --output reports/unit-report --name unit-test-report --title "Unit test report" || true
+    - sh scripts/notify/gitlab-notify.sh
   coverage: '/^Lines\s*:\s*(\d+\.?\d*)%/'
   artifacts:
     when: always
     expire_in: 7 days
-    paths: [reports/unit, apps/api/coverage, logs/unit.log]
+    paths: [reports/unit, reports/unit-report, apps/api/coverage, logs/unit.log]
     reports:
       junit: reports/unit/*.xml          # shows the results in GitLab's Tests tab
 
@@ -154,6 +161,8 @@ integration-tests:
   variables:
     NOTIFY_STAGE: "Integration tests"
     NOTIFY_LOG_FILE: logs/integration.log
+    NOTIFY_SUMMARY_FILE: $CI_PROJECT_DIR/reports/integration-report/summary.json
+    NOTIFY_ATTACHMENTS: $CI_PROJECT_DIR/reports/integration-report/integration-test-report.xlsx
     NOTIFY_MESSAGE: "The API worked correctly against a real PostgreSQL database."
     POSTGRES_USER: postgres
     POSTGRES_PASSWORD: postgres
@@ -183,10 +192,15 @@ integration-tests:
       ") 2>&1 | tee -a logs/integration.log
     - |
       (cd apps/api && npm run test:integration -- --ci --reporters=default --reporters=jest-junit) 2>&1 | tee -a logs/integration.log
+  # after_script runs even when the tests failed: build this stage's report, then send the stage email with it
+  after_script:
+    - npm ci --prefix scripts/reports --no-audit --no-fund --loglevel=error || true
+    - node scripts/reports/generate-test-report.js --input reports/integration --output reports/integration-report --name integration-test-report --title "Integration test report" || true
+    - sh scripts/notify/gitlab-notify.sh
   artifacts:
     when: always
     expire_in: 7 days
-    paths: [reports/integration, logs/integration.log]
+    paths: [reports/integration, reports/integration-report, logs/integration.log]
     reports:
       junit: reports/integration/*.xml
 

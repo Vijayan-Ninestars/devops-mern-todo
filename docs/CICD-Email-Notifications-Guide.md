@@ -98,8 +98,8 @@ git push staging  ──► staging.yml                       git push main ─�
 | CI pipeline started | `ci-started` | start of CI |
 | Dependency installation completed | `build-success` / `build-failure` | end of `install` |
 | Build success or failure | `build-success` / `build-failure` | end of `build` |
-| Unit tests completed | `build-success` / `build-failure` | end of `unit` |
-| Integration tests completed | `build-success` / `build-failure` | end of `integration` |
+| Unit tests completed | `build-success` / `build-failure` | end of `unit`; **the email lists every unit test case and attaches `unit-test-report.xlsx`** |
+| Integration tests completed | `build-success` / `build-failure` | end of `integration`; **lists every integration test case and attaches `integration-test-report.xlsx`** |
 | Code quality (SonarQube) completed | `build-success` / `build-failure` | end of `quality` (skipped silently if `SONAR_TOKEN` is not set) |
 | Test execution report | `test-report` | end of CI, always; **Excel (.xlsx) and HTML attached** |
 | Deployment started | `cd-started` | start of CD (mentions the approval for production) |
@@ -475,3 +475,16 @@ jest-junit is configured with `JEST_JUNIT_CLASSNAME='{classname}'` (the describe
 
 To build it locally: `cd scripts/reports && npm ci`, run the tests with JUnit output (section 12), then
 `node scripts/reports/generate-test-report.js --input reports --output reports/test-report`.
+
+### Which email carries which test cases
+
+| Email | Test cases in the body | Excel attachment |
+|---|---|---|
+| Unit tests (stage email) | unit test cases only (API + web) | `unit-test-report.xlsx` |
+| Integration tests (stage email) | integration test cases only | `integration-test-report.xlsx` |
+| Test execution report (end of CI) | **all** test cases (unit + integration) | `test-report.xlsx` and `test-report.html` |
+
+Each stage builds its own report with
+`node scripts/reports/generate-test-report.js --input reports/unit --output reports/unit-report --name unit-test-report --title "Unit test report"`,
+and the same files are kept as pipeline artifacts (`unit-test-report`, `integration-test-report`, `test-report`).
+When a stage fails, its email lists all its test cases with the failed ones first and the error text of each failure.

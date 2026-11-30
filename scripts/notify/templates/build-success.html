@@ -1,3 +1,6 @@
 <p style="margin:0 0 12px;"><strong>{{STAGE}}</strong> completed {{#DURATION}}in <strong>{{DURATION}}</strong> {{/DURATION}}for branch <strong>{{BRANCH}}</strong> (commit <code>{{COMMIT}}</code>).</p>
 {{#MESSAGE}}<p style="margin:0 0 12px;padding:10px 12px;background:{{STATUS_SOFT}};border-left:4px solid {{STATUS_COLOR}};border-radius:4px;">{{MESSAGE}}</p>{{/MESSAGE}}
-<p style="margin:0 0 12px;color:#475569;">No action is needed. The next stage starts automatically.</p>
+{{{TEST_SUMMARY_HTML}}}
+{{#TEST_CASES_HTML}}<h3 style="margin:18px 0 8px;font-size:14px;color:#0f172a;">Test cases</h3>{{{TEST_CASES_HTML}}}{{/TEST_CASES_HTML}}
+{{{ATTACHMENTS_HTML}}}
+<p style="margin:12px 0;color:#475569;">No action is needed. The next stage starts automatically.</p>

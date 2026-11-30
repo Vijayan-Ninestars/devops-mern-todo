@@ -151,6 +151,18 @@ jobs:
           npm install --no-audit --no-fund
           npx vitest run --reporter=default --reporter=junit \
             --outputFile.junit="$GITHUB_WORKSPACE/reports/unit/web-unit.xml" 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/unit.log"
+      - name: Build unit test report (HTML + Excel)
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --prefix scripts/reports --no-audit --no-fund --loglevel=error
+          node scripts/reports/generate-test-report.js --input reports/unit --output reports/unit-report             --name unit-test-report --title "Unit test report"
+      - name: Keep unit test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: reports/unit-report
+          if-no-files-found: ignore
       - name: Keep JUnit results
         if: always()
         uses: actions/upload-artifact@v4
@@ -173,6 +185,8 @@ jobs:
           stage: Unit tests
           message: ${{ job.status == 'success' && 'All API and web unit tests passed. The full report follows at the end of the pipeline.' || '' }}
           log-file: ${{ github.workspace }}/logs/unit.log
+          summary-file: ${{ github.workspace }}/reports/unit-report/summary.json
+          attachments: ${{ github.workspace }}/reports/unit-report/unit-test-report.xlsx
 
   # ---------------------------------------------------------------- 5. integration tests (real Postgres)
   integration:
@@ -222,6 +236,18 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run test:integration -- --ci --reporters=default --reporters=jest-junit 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/integration.log"
+      - name: Build integration test report (HTML + Excel)
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --prefix scripts/reports --no-audit --no-fund --loglevel=error
+          node scripts/reports/generate-test-report.js --input reports/integration --output reports/integration-report             --name integration-test-report --title "Integration test report"
+      - name: Keep integration test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-report
+          path: reports/integration-report
+          if-no-files-found: ignore
       - name: Keep JUnit results
         if: always()
         uses: actions/upload-artifact@v4
@@ -237,6 +263,8 @@ jobs:
           stage: Integration tests
           message: ${{ job.status == 'success' && 'The API worked correctly against a real PostgreSQL database.' || '' }}
           log-file: ${{ github.workspace }}/logs/integration.log
+          summary-file: ${{ github.workspace }}/reports/integration-report/summary.json
+          attachments: ${{ github.workspace }}/reports/integration-report/integration-test-report.xlsx
 
   # ---------------------------------------------------------------- 6. code quality (SonarQube, optional)
   quality:

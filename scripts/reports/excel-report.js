@@ -47,7 +47,7 @@ function statusCell(cell, status) {
   cell.alignment = { horizontal: 'center', vertical: 'middle' };
 }
 
-async function writeExcel(file, summary, groups, meta) {
+async function writeExcel(file, summary, groups, meta, reportTitle = 'Test Execution Report') {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'CI/CD pipeline';
   wb.created = new Date();
@@ -58,7 +58,7 @@ async function writeExcel(file, summary, groups, meta) {
 
   ws.mergeCells('A1:G1');
   const title = ws.getCell('A1');
-  title.value = 'Test Execution Report';
+  title.value = reportTitle;
   title.font = { bold: true, size: 20, color: { argb: C.white }, name: 'Cambria' };
   title.fill = fill(C.navy);
   title.alignment = { vertical: 'middle', indent: 1 };

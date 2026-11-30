@@ -1,5 +1,8 @@
 <p style="margin:0 0 12px;"><strong>{{STAGE}}</strong> failed {{#DURATION}}after <strong>{{DURATION}}</strong> {{/DURATION}}for branch <strong>{{BRANCH}}</strong> (commit <code>{{COMMIT}}</code>). The pipeline stopped here, so nothing was deployed.</p>
 {{#MESSAGE}}<p style="margin:0 0 12px;padding:10px 12px;background:{{STATUS_SOFT}};border-left:4px solid {{STATUS_COLOR}};border-radius:4px;color:#7f1d1d;">{{MESSAGE}}</p>{{/MESSAGE}}
+{{{TEST_SUMMARY_HTML}}}
 {{#FAILED_TESTS_HTML}}<h3 style="margin:16px 0 8px;font-size:14px;color:#7f1d1d;">Failed tests</h3>{{{FAILED_TESTS_HTML}}}{{/FAILED_TESTS_HTML}}
+{{#TEST_CASES_HTML}}<h3 style="margin:18px 0 8px;font-size:14px;color:#0f172a;">All test cases</h3>{{{TEST_CASES_HTML}}}{{/TEST_CASES_HTML}}
+{{{ATTACHMENTS_HTML}}}
 {{#LOG_TAIL_HTML}}<h3 style="margin:16px 0 8px;font-size:14px;color:#0f172a;">Last lines of the log</h3>{{{LOG_TAIL_HTML}}}{{/LOG_TAIL_HTML}}
 <p style="margin:16px 0 8px;color:#475569;"><strong>What to do:</strong> open the pipeline run, expand the failed step, fix the problem and push again. Passwords and tokens are masked in this email.</p>
